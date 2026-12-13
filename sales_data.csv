@@ -1,0 +1,261 @@
+Order ID,Order Date,Year,Month,Month Num,Customer Name,Segment,City,Category,Product Name,Quantity,Sales,Profit
+ORD-2025-1133,2025-01-04,2025,Jan,1,Pooja Agarwal,Home Office,Pune,Technology,Logitech MX Master 3S,2,17100.0,3947.16
+ORD-2025-1013,2025-01-05,2025,Jan,1,Ananya Krishnan,Corporate,Chennai,Furniture,Ergonomic Mesh Office Chair,1,18500.0,3584.48
+ORD-2025-1073,2025-01-06,2025,Jan,1,Varun Kapoor,Corporate,Kolkata,Office Supplies,HP LaserJet Pro Printer,5,105000.0,24527.98
+ORD-2025-1025,2025-01-07,2025,Jan,1,Ritu Sengupta,Consumer,Pune,Technology,"LG UltraGear 27"" Monitor",3,64800.0,9525.55
+ORD-2025-1121,2025-01-10,2025,Jan,1,Priya Venkatesh,Consumer,Chennai,Furniture,Conference Table 6-Seater,6,239400.0,30191.98
+ORD-2025-1097,2025-01-10,2025,Jan,1,Arjun Menon,Corporate,Chennai,Furniture,Conference Table 6-Seater,6,239400.0,35425.46
+ORD-2025-1037,2025-01-10,2025,Jan,1,Pooja Agarwal,Consumer,Coimbatore,Furniture,Modular Filing Cabinet,1,9350.0,1140.18
+ORD-2025-1109,2025-01-11,2025,Jan,1,Priya Venkatesh,Home Office,Hyderabad,Office Supplies,Heavy-Duty Paper Shredder,3,37500.0,7704.58
+ORD-2025-1049,2025-01-12,2025,Jan,1,Meera Iyer,Consumer,Hyderabad,Office Supplies,Smart Whiteboard 4x6 ft,4,28900.0,6461.5
+ORD-2025-1061,2025-01-17,2025,Jan,1,Nandini Bose,Consumer,Delhi,Furniture,Modular Filing Cabinet,4,44000.0,10424.88
+ORD-2025-1001,2025-01-21,2025,Jan,1,Meera Iyer,Corporate,Coimbatore,Technology,Sony WH-1000XM5 Headphones,2,56000.0,11903.27
+ORD-2025-1085,2025-01-25,2025,Jan,1,Varun Kapoor,Home Office,Hyderabad,Furniture,Standing Electric Desk,2,61200.0,7642.96
+ORD-2025-1014,2025-02-03,2025,Feb,2,Ishita Chatterjee,Home Office,Bengaluru,Technology,Logitech MX Master 3S,4,32300.0,6060.36
+ORD-2025-1098,2025-02-03,2025,Feb,2,Aarav Sharma,Consumer,Kolkata,Furniture,Conference Table 6-Seater,6,239400.0,33356.61
+ORD-2025-1002,2025-02-03,2025,Feb,2,Aditya Pillai,Corporate,Hyderabad,Furniture,Ergonomic Mesh Office Chair,1,18500.0,3694.03
+ORD-2025-1050,2025-02-09,2025,Feb,2,Ishita Chatterjee,Corporate,Kolkata,Technology,"LG UltraGear 27"" Monitor",1,20400.0,3433.36
+ORD-2025-1038,2025-02-09,2025,Feb,2,Priya Venkatesh,Corporate,Pune,Technology,MacBook Air M3,6,484500.0,38270.81
+ORD-2025-1086,2025-02-10,2025,Feb,2,Priya Venkatesh,Consumer,Hyderabad,Office Supplies,Premium Paper Ream Box (10x),3,12600.0,3685.24
+ORD-2025-1074,2025-02-13,2025,Feb,2,Harish Natarajan,Consumer,Pune,Office Supplies,Premium Paper Ream Box (10x),1,3570.0,882.34
+ORD-2025-1122,2025-02-16,2025,Feb,2,Manish Tiwari,Consumer,Kolkata,Technology,"LG UltraGear 27"" Monitor",5,114000.0,21287.57
+ORD-2025-1134,2025-02-18,2025,Feb,2,Divya Bansal,Consumer,Kolkata,Technology,Dell XPS 15 Laptop,4,460000.0,89714.89
+ORD-2025-1026,2025-02-21,2025,Feb,2,Meera Iyer,Consumer,Bengaluru,Technology,"LG UltraGear 27"" Monitor",6,136800.0,28324.89
+ORD-2025-1110,2025-02-22,2025,Feb,2,Siddharth Joshi,Corporate,Hyderabad,Furniture,Standing Electric Desk,4,115600.0,13709.09
+ORD-2025-1062,2025-02-27,2025,Feb,2,Karthik Subramanian,Corporate,Mumbai,Furniture,Modular Filing Cabinet,4,44000.0,8567.41
+ORD-2025-1135,2025-03-02,2025,Mar,3,Kavya Sundaram,Consumer,Pune,Furniture,Standing Electric Desk,4,140760.0,26118.01
+ORD-2025-1039,2025-03-07,2025,Mar,3,Diya Nair,Consumer,Chennai,Furniture,Executive Wooden Bookcase,5,75037.5,7698.92
+ORD-2025-1087,2025-03-09,2025,Mar,3,Rohan Deshmukh,Corporate,Delhi,Technology,MacBook Air M3,5,518937.5,92250.26
+ORD-2025-1075,2025-03-10,2025,Mar,3,Kavya Sundaram,Corporate,Pune,Office Supplies,Heavy-Duty Paper Shredder,1,12218.75,2143.62
+ORD-2025-1063,2025-03-11,2025,Mar,3,Nikhil Verma,Corporate,Pune,Technology,Logitech MX Master 3S,1,10925.0,2770.3
+ORD-2025-1027,2025-03-15,2025,Mar,3,Karthik Subramanian,Consumer,Coimbatore,Technology,Dell XPS 15 Laptop,3,357075.0,33023.22
+ORD-2025-1111,2025-03-15,2025,Mar,3,Sneha Reddy,Home Office,Chennai,Office Supplies,Premium Paper Ream Box (10x),6,28980.0,9026.16
+ORD-2025-1123,2025-03-22,2025,Mar,3,Ritu Sengupta,Corporate,Coimbatore,Technology,MacBook Air M3,5,546250.0,121243.21
+ORD-2025-1003,2025-03-23,2025,Mar,3,Arjun Menon,Home Office,Bengaluru,Furniture,Modular Filing Cabinet,4,50600.0,10647.7
+ORD-2025-1051,2025-03-24,2025,Mar,3,Siddharth Joshi,Corporate,Pune,Furniture,Executive Wooden Bookcase,4,66700.0,14367.09
+ORD-2025-1015,2025-03-24,2025,Mar,3,Shruti Kulkarni,Consumer,Bengaluru,Technology,Logitech MX Master 3S,3,31136.25,7006.89
+ORD-2025-1099,2025-03-27,2025,Mar,3,Deepak Choudhary,Corporate,Chennai,Office Supplies,Heavy-Duty Paper Shredder,1,13656.25,2824.96
+ORD-2025-1064,2025-04-03,2025,Apr,4,Vikram Malhotra,Home Office,Chennai,Technology,Sony WH-1000XM5 Headphones,5,126000.0,23614.88
+ORD-2025-1076,2025-04-03,2025,Apr,4,Meera Iyer,Consumer,Mumbai,Furniture,Executive Wooden Bookcase,1,13050.0,2009.83
+ORD-2025-1052,2025-04-04,2025,Apr,4,Siddharth Joshi,Consumer,Mumbai,Furniture,Executive Wooden Bookcase,5,68875.0,11365.78
+ORD-2025-1088,2025-04-04,2025,Apr,4,Siddharth Joshi,Consumer,Bengaluru,Office Supplies,Heavy-Duty Paper Shredder,3,33750.0,5841.59
+ORD-2025-1040,2025-04-09,2025,Apr,4,Pranav Rao,Corporate,Chennai,Technology,Sony WH-1000XM5 Headphones,2,53200.0,10083.65
+ORD-2025-1124,2025-04-10,2025,Apr,4,Vikram Malhotra,Corporate,Pune,Office Supplies,Premium Paper Ream Box (10x),5,19950.0,5081.47
+ORD-2025-1112,2025-04-11,2025,Apr,4,Diya Nair,Consumer,Kolkata,Office Supplies,Executive Stationery Kit,4,12800.0,4154.62
+ORD-2025-1136,2025-04-18,2025,Apr,4,Meera Iyer,Home Office,Delhi,Office Supplies,Smart Whiteboard 4x6 ft,1,7650.0,1413.94
+ORD-2025-1028,2025-04-18,2025,Apr,4,Sneha Reddy,Consumer,Chennai,Technology,Logitech MX Master 3S,1,9500.0,3072.04
+ORD-2025-1100,2025-04-21,2025,Apr,4,Nandini Bose,Home Office,Chennai,Furniture,Executive Wooden Bookcase,2,24650.0,2322.76
+ORD-2025-1016,2025-04-24,2025,Apr,4,Meera Iyer,Home Office,Mumbai,Office Supplies,Smart Whiteboard 4x6 ft,5,42500.0,10866.88
+ORD-2025-1004,2025-04-26,2025,Apr,4,Deepak Choudhary,Consumer,Bengaluru,Technology,"LG UltraGear 27"" Monitor",3,68400.0,10191.13
+ORD-2025-1041,2025-05-01,2025,May,5,Varun Kapoor,Corporate,Chennai,Technology,Dell XPS 15 Laptop,5,575000.0,112190.29
+ORD-2025-1137,2025-05-03,2025,May,5,Sneha Reddy,Home Office,Delhi,Furniture,Modular Filing Cabinet,1,11000.0,2648.93
+ORD-2025-1005,2025-05-04,2025,May,5,Ritu Sengupta,Consumer,Bengaluru,Technology,Sony WH-1000XM5 Headphones,5,133000.0,32936.33
+ORD-2025-1053,2025-05-05,2025,May,5,Priya Venkatesh,Consumer,Delhi,Technology,"LG UltraGear 27"" Monitor",6,144000.0,31017.07
+ORD-2025-1029,2025-05-07,2025,May,5,Nikhil Verma,Consumer,Delhi,Office Supplies,HP LaserJet Pro Printer,2,37800.0,3787.33
+ORD-2025-1113,2025-05-11,2025,May,5,Aarav Sharma,Corporate,Chennai,Office Supplies,Executive Stationery Kit,1,2720.0,780.48
+ORD-2025-1101,2025-05-14,2025,May,5,Nandini Bose,Consumer,Kolkata,Technology,MacBook Air M3,2,180500.0,27444.67
+ORD-2025-1017,2025-05-21,2025,May,5,Ishita Chatterjee,Home Office,Coimbatore,Furniture,Standing Electric Desk,2,64600.0,12508.24
+ORD-2025-1125,2025-05-24,2025,May,5,Harish Natarajan,Consumer,Delhi,Office Supplies,Premium Paper Ream Box (10x),6,25200.0,8600.92
+ORD-2025-1065,2025-05-25,2025,May,5,Kavya Sundaram,Consumer,Chennai,Furniture,Ergonomic Mesh Office Chair,5,83250.0,14396.27
+ORD-2025-1077,2025-05-27,2025,May,5,Harish Natarajan,Consumer,Delhi,Furniture,Standing Electric Desk,4,136000.0,29381.65
+ORD-2025-1089,2025-05-28,2025,May,5,Harish Natarajan,Corporate,Bengaluru,Furniture,Ergonomic Mesh Office Chair,4,66600.0,9102.05
+ORD-2025-1018,2025-06-01,2025,Jun,6,Priya Venkatesh,Consumer,Mumbai,Furniture,Conference Table 6-Seater,1,42000.0,8131.99
+ORD-2025-1126,2025-06-02,2025,Jun,6,Shruti Kulkarni,Consumer,Bengaluru,Furniture,Standing Electric Desk,1,32300.0,4987.27
+ORD-2025-1042,2025-06-02,2025,Jun,6,Pooja Agarwal,Consumer,Delhi,Technology,MacBook Air M3,3,285000.0,57395.01
+ORD-2025-1138,2025-06-07,2025,Jun,6,Sneha Reddy,Consumer,Bengaluru,Technology,Logitech MX Master 3S,2,16150.0,2978.64
+ORD-2025-1054,2025-06-10,2025,Jun,6,Pranav Rao,Consumer,Pune,Technology,"LG UltraGear 27"" Monitor",5,102000.0,14680.2
+ORD-2025-1006,2025-06-13,2025,Jun,6,Kavya Sundaram,Corporate,Pune,Technology,Sony WH-1000XM5 Headphones,6,142800.0,29229.83
+ORD-2025-1030,2025-06-15,2025,Jun,6,Priya Venkatesh,Consumer,Bengaluru,Technology,Logitech MX Master 3S,6,51300.0,10461.7
+ORD-2025-1078,2025-06-18,2025,Jun,6,Sneha Reddy,Home Office,Bengaluru,Office Supplies,Executive Stationery Kit,4,10880.0,2493.21
+ORD-2025-1114,2025-06-21,2025,Jun,6,Manish Tiwari,Consumer,Bengaluru,Office Supplies,HP LaserJet Pro Printer,4,79800.0,12406.55
+ORD-2025-1090,2025-06-26,2025,Jun,6,Deepak Choudhary,Consumer,Hyderabad,Furniture,Executive Wooden Bookcase,1,14500.0,2039.58
+ORD-2025-1066,2025-06-27,2025,Jun,6,Arjun Menon,Consumer,Bengaluru,Technology,Logitech MX Master 3S,5,47500.0,13487.18
+ORD-2025-1102,2025-06-27,2025,Jun,6,Siddharth Joshi,Consumer,Delhi,Office Supplies,HP LaserJet Pro Printer,4,84000.0,14977.75
+ORD-2025-1007,2025-07-02,2025,Jul,7,Nikhil Verma,Consumer,Hyderabad,Furniture,Executive Wooden Bookcase,1,14500.0,3015.76
+ORD-2025-1067,2025-07-11,2025,Jul,7,Rohan Deshmukh,Home Office,Hyderabad,Furniture,Conference Table 6-Seater,6,252000.0,46782.67
+ORD-2025-1115,2025-07-11,2025,Jul,7,Deepak Choudhary,Corporate,Hyderabad,Office Supplies,Heavy-Duty Paper Shredder,4,47500.0,10042.07
+ORD-2025-1079,2025-07-15,2025,Jul,7,Siddharth Joshi,Consumer,Delhi,Technology,"LG UltraGear 27"" Monitor",5,102000.0,14803.97
+ORD-2025-1055,2025-07-17,2025,Jul,7,Pooja Agarwal,Corporate,Mumbai,Furniture,Standing Electric Desk,6,204000.0,35810.32
+ORD-2025-1127,2025-07-18,2025,Jul,7,Ananya Krishnan,Consumer,Delhi,Office Supplies,Smart Whiteboard 4x6 ft,5,36125.0,7846.85
+ORD-2025-1019,2025-07-19,2025,Jul,7,Deepak Choudhary,Corporate,Bengaluru,Office Supplies,HP LaserJet Pro Printer,6,113400.0,19668.33
+ORD-2025-1139,2025-07-20,2025,Jul,7,Ananya Krishnan,Consumer,Coimbatore,Technology,Dell XPS 15 Laptop,2,195500.0,13207.76
+ORD-2025-1091,2025-07-20,2025,Jul,7,Priya Venkatesh,Home Office,Kolkata,Technology,Logitech MX Master 3S,4,34200.0,9294.38
+ORD-2025-1031,2025-07-24,2025,Jul,7,Aditya Pillai,Home Office,Hyderabad,Furniture,Executive Wooden Bookcase,1,14500.0,2647.35
+ORD-2025-1103,2025-07-28,2025,Jul,7,Diya Nair,Consumer,Mumbai,Furniture,Ergonomic Mesh Office Chair,6,94350.0,13829.62
+ORD-2025-1043,2025-07-28,2025,Jul,7,Sneha Reddy,Home Office,Kolkata,Technology,Logitech MX Master 3S,6,57000.0,18429.17
+ORD-2025-1032,2025-08-02,2025,Aug,8,Pooja Agarwal,Home Office,Chennai,Office Supplies,HP LaserJet Pro Printer,2,42000.0,8549.23
+ORD-2025-1140,2025-08-05,2025,Aug,8,Arjun Menon,Consumer,Pune,Technology,Dell XPS 15 Laptop,5,546250.0,52669.59
+ORD-2025-1080,2025-08-06,2025,Aug,8,Divya Bansal,Corporate,Mumbai,Furniture,Executive Wooden Bookcase,3,41325.0,5379.24
+ORD-2025-1092,2025-08-10,2025,Aug,8,Vikram Malhotra,Corporate,Mumbai,Furniture,Ergonomic Mesh Office Chair,5,92500.0,24538.69
+ORD-2025-1008,2025-08-12,2025,Aug,8,Pooja Agarwal,Corporate,Hyderabad,Technology,Sony WH-1000XM5 Headphones,2,53200.0,12670.32
+ORD-2025-1068,2025-08-13,2025,Aug,8,Pranav Rao,Consumer,Mumbai,Furniture,Ergonomic Mesh Office Chair,1,16650.0,2367.85
+ORD-2025-1128,2025-08-16,2025,Aug,8,Pranav Rao,Home Office,Bengaluru,Office Supplies,Smart Whiteboard 4x6 ft,6,48450.0,12470.11
+ORD-2025-1116,2025-08-20,2025,Aug,8,Meera Iyer,Corporate,Pune,Technology,Sony WH-1000XM5 Headphones,2,56000.0,13387.22
+ORD-2025-1020,2025-08-22,2025,Aug,8,Divya Bansal,Consumer,Mumbai,Furniture,Modular Filing Cabinet,2,20900.0,4023.05
+ORD-2025-1104,2025-08-25,2025,Aug,8,Rohan Deshmukh,Home Office,Chennai,Furniture,Conference Table 6-Seater,1,42000.0,5629.47
+ORD-2025-1044,2025-08-26,2025,Aug,8,Siddharth Joshi,Corporate,Chennai,Technology,"LG UltraGear 27"" Monitor",1,24000.0,5430.98
+ORD-2025-1056,2025-08-27,2025,Aug,8,Vikram Malhotra,Consumer,Bengaluru,Office Supplies,Premium Paper Ream Box (10x),6,23940.0,6109.91
+ORD-2025-1081,2025-09-01,2025,Sep,9,Nandini Bose,Corporate,Mumbai,Furniture,Standing Electric Desk,1,34000.0,7303.43
+ORD-2025-1093,2025-09-03,2025,Sep,9,Shruti Kulkarni,Consumer,Hyderabad,Technology,Dell XPS 15 Laptop,5,575000.0,77100.56
+ORD-2025-1117,2025-09-04,2025,Sep,9,Diya Nair,Consumer,Mumbai,Furniture,Executive Wooden Bookcase,1,14500.0,2308.31
+ORD-2025-1009,2025-09-06,2025,Sep,9,Harish Natarajan,Corporate,Mumbai,Furniture,Standing Electric Desk,2,61200.0,8210.04
+ORD-2025-1129,2025-09-08,2025,Sep,9,Nikhil Verma,Consumer,Hyderabad,Office Supplies,Executive Stationery Kit,5,15200.0,3999.53
+ORD-2025-1069,2025-09-11,2025,Sep,9,Shruti Kulkarni,Consumer,Bengaluru,Technology,Sony WH-1000XM5 Headphones,3,75600.0,13233.26
+ORD-2025-1057,2025-09-16,2025,Sep,9,Varun Kapoor,Consumer,Pune,Furniture,Ergonomic Mesh Office Chair,4,66600.0,13969.5
+ORD-2025-1021,2025-09-18,2025,Sep,9,Pooja Agarwal,Corporate,Chennai,Office Supplies,Premium Paper Ream Box (10x),6,23940.0,6485.57
+ORD-2025-1033,2025-09-19,2025,Sep,9,Pooja Agarwal,Corporate,Hyderabad,Technology,Logitech MX Master 3S,1,8075.0,1391.96
+ORD-2025-1045,2025-09-22,2025,Sep,9,Meera Iyer,Consumer,Bengaluru,Office Supplies,Premium Paper Ream Box (10x),3,12600.0,4168.88
+ORD-2025-1105,2025-09-23,2025,Sep,9,Manish Tiwari,Consumer,Hyderabad,Furniture,Ergonomic Mesh Office Chair,6,94350.0,16694.12
+ORD-2025-1070,2025-10-01,2025,Oct,10,Deepak Choudhary,Home Office,Bengaluru,Office Supplies,HP LaserJet Pro Printer,3,72450.0,15106.76
+ORD-2025-1118,2025-10-05,2025,Oct,10,Karthik Subramanian,Corporate,Chennai,Technology,"LG UltraGear 27"" Monitor",5,138000.0,24191.2
+ORD-2025-1034,2025-10-09,2025,Oct,10,Pooja Agarwal,Corporate,Chennai,Technology,Sony WH-1000XM5 Headphones,2,61180.0,12885.78
+ORD-2025-1094,2025-10-10,2025,Oct,10,Pranav Rao,Consumer,Mumbai,Technology,Sony WH-1000XM5 Headphones,6,183540.0,43731.87
+ORD-2025-1010,2025-10-11,2025,Oct,10,Nikhil Verma,Consumer,Mumbai,Office Supplies,HP LaserJet Pro Printer,2,48300.0,10744.53
+ORD-2025-1130,2025-10-15,2025,Oct,10,Kavya Sundaram,Consumer,Mumbai,Technology,Sony WH-1000XM5 Headphones,5,144900.0,32460.14
+ORD-2025-1046,2025-10-16,2025,Oct,10,Sneha Reddy,Consumer,Pune,Technology,"LG UltraGear 27"" Monitor",3,78660.0,16428.01
+ORD-2025-1058,2025-10-16,2025,Oct,10,Deepak Choudhary,Home Office,Delhi,Technology,Dell XPS 15 Laptop,6,793500.0,158969.3
+ORD-2025-1082,2025-10-16,2025,Oct,10,Sneha Reddy,Consumer,Mumbai,Furniture,Conference Table 6-Seater,4,193200.0,22870.01
+ORD-2025-1022,2025-10-17,2025,Oct,10,Varun Kapoor,Corporate,Hyderabad,Furniture,Standing Electric Desk,2,78200.0,14109.45
+ORD-2025-1106,2025-10-18,2025,Oct,10,Harish Natarajan,Home Office,Chennai,Technology,Dell XPS 15 Laptop,1,119025.0,18476.9
+ORD-2025-1131,2025-11-01,2025,Nov,11,Karthik Subramanian,Corporate,Chennai,Furniture,Modular Filing Cabinet,3,32257.5,3707.13
+ORD-2025-1023,2025-11-01,2025,Nov,11,Siddharth Joshi,Consumer,Mumbai,Technology,MacBook Air M3,2,218500.0,48395.08
+ORD-2025-1071,2025-11-01,2025,Nov,11,Rohan Deshmukh,Consumer,Bengaluru,Office Supplies,Premium Paper Ream Box (10x),1,4105.5,815.82
+ORD-2025-1059,2025-11-08,2025,Nov,11,Meera Iyer,Consumer,Delhi,Technology,Logitech MX Master 3S,4,43700.0,12680.28
+ORD-2025-1095,2025-11-09,2025,Nov,11,Ishita Chatterjee,Consumer,Bengaluru,Office Supplies,Heavy-Duty Paper Shredder,6,86250.0,18825.14
+ORD-2025-1047,2025-11-13,2025,Nov,11,Nikhil Verma,Corporate,Delhi,Technology,MacBook Air M3,3,311362.5,53782.69
+ORD-2025-1011,2025-11-19,2025,Nov,11,Harish Natarajan,Consumer,Mumbai,Office Supplies,Smart Whiteboard 4x6 ft,2,17595.0,3441.7
+ORD-2025-1119,2025-11-22,2025,Nov,11,Arjun Menon,Consumer,Pune,Technology,Logitech MX Master 3S,2,21850.0,6150.85
+ORD-2025-1083,2025-11-22,2025,Nov,11,Ritu Sengupta,Corporate,Mumbai,Furniture,Conference Table 6-Seater,5,205275.0,13535.46
+ORD-2025-1107,2025-11-23,2025,Nov,11,Sneha Reddy,Consumer,Bengaluru,Technology,Sony WH-1000XM5 Headphones,4,115920.0,27614.7
+ORD-2025-1035,2025-11-25,2025,Nov,11,Meera Iyer,Consumer,Mumbai,Office Supplies,HP LaserJet Pro Printer,4,82110.0,13536.73
+ORD-2025-1072,2025-12-07,2025,Dec,12,Ritu Sengupta,Corporate,Delhi,Furniture,Executive Wooden Bookcase,3,50025.0,9231.13
+ORD-2025-1108,2025-12-07,2025,Dec,12,Arjun Menon,Corporate,Delhi,Office Supplies,Heavy-Duty Paper Shredder,6,86250.0,22232.01
+ORD-2025-1012,2025-12-08,2025,Dec,12,Varun Kapoor,Consumer,Mumbai,Office Supplies,Heavy-Duty Paper Shredder,3,36656.25,5262.34
+ORD-2025-1096,2025-12-09,2025,Dec,12,Divya Bansal,Corporate,Hyderabad,Office Supplies,HP LaserJet Pro Printer,1,24150.0,5345.28
+ORD-2025-1036,2025-12-09,2025,Dec,12,Ananya Krishnan,Consumer,Hyderabad,Technology,Sony WH-1000XM5 Headphones,1,32200.0,7510.89
+ORD-2025-1048,2025-12-11,2025,Dec,12,Arjun Menon,Consumer,Hyderabad,Office Supplies,HP LaserJet Pro Printer,3,72450.0,14653.24
+ORD-2025-1084,2025-12-15,2025,Dec,12,Siddharth Joshi,Consumer,Hyderabad,Technology,Sony WH-1000XM5 Headphones,2,64400.0,17060.56
+ORD-2025-1060,2025-12-22,2025,Dec,12,Pranav Rao,Corporate,Pune,Furniture,Modular Filing Cabinet,5,60087.5,13850.38
+ORD-2025-1024,2025-12-22,2025,Dec,12,Sneha Reddy,Corporate,Delhi,Furniture,Modular Filing Cabinet,2,21505.0,3158.2
+ORD-2025-1132,2025-12-23,2025,Dec,12,Diya Nair,Consumer,Chennai,Technology,"LG UltraGear 27"" Monitor",1,27600.0,4528.64
+ORD-2025-1120,2025-12-26,2025,Dec,12,Pranav Rao,Home Office,Kolkata,Furniture,Executive Wooden Bookcase,6,85042.5,5886.46
+ORD-2026-1145,2026-01-10,2026,Jan,1,Meera Iyer,Home Office,Pune,Furniture,Modular Filing Cabinet,4,44000.0,10620.66
+ORD-2026-1229,2026-01-11,2026,Jan,1,Aditya Pillai,Home Office,Hyderabad,Technology,Logitech MX Master 3S,6,54150.0,14535.77
+ORD-2026-1157,2026-01-12,2026,Jan,1,Pooja Agarwal,Consumer,Mumbai,Furniture,Executive Wooden Bookcase,6,73950.0,7306.03
+ORD-2026-1205,2026-01-17,2026,Jan,1,Manish Tiwari,Consumer,Kolkata,Technology,Logitech MX Master 3S,1,9025.0,2569.84
+ORD-2026-1241,2026-01-18,2026,Jan,1,Divya Bansal,Corporate,Mumbai,Technology,Logitech MX Master 3S,6,54150.0,12311.25
+ORD-2026-1253,2026-01-20,2026,Jan,1,Divya Bansal,Consumer,Pune,Technology,Dell XPS 15 Laptop,4,460000.0,74036.12
+ORD-2026-1193,2026-01-21,2026,Jan,1,Kavya Sundaram,Corporate,Delhi,Technology,Logitech MX Master 3S,6,54150.0,12292.42
+ORD-2026-1169,2026-01-21,2026,Jan,1,Pranav Rao,Corporate,Kolkata,Office Supplies,HP LaserJet Pro Printer,5,89250.0,10766.77
+ORD-2026-1217,2026-01-21,2026,Jan,1,Pooja Agarwal,Consumer,Chennai,Furniture,Executive Wooden Bookcase,4,58000.0,11740.47
+ORD-2026-1181,2026-01-26,2026,Jan,1,Pranav Rao,Corporate,Delhi,Office Supplies,Premium Paper Ream Box (10x),3,10710.0,2930.25
+ORD-2026-1242,2026-02-02,2026,Feb,2,Shruti Kulkarni,Consumer,Chennai,Furniture,Modular Filing Cabinet,2,22000.0,3843.93
+ORD-2026-1216,2026-02-02,2026,Feb,2,Shruti Kulkarni,Corporate,Bengaluru,Office Supplies,Heavy-Duty Paper Shredder,3,37500.0,9338.49
+ORD-2026-1194,2026-02-06,2026,Feb,2,Rohan Deshmukh,Consumer,Delhi,Office Supplies,Executive Stationery Kit,6,17280.0,4956.88
+ORD-2026-1206,2026-02-10,2026,Feb,2,Karthik Subramanian,Consumer,Coimbatore,Furniture,Conference Table 6-Seater,2,84000.0,10266.11
+ORD-2026-1254,2026-02-16,2026,Feb,2,Karthik Subramanian,Corporate,Hyderabad,Office Supplies,Premium Paper Ream Box (10x),2,7140.0,1881.98
+ORD-2026-1182,2026-02-17,2026,Feb,2,Arjun Menon,Consumer,Chennai,Furniture,Standing Electric Desk,2,57800.0,5054.95
+ORD-2026-1158,2026-02-20,2026,Feb,2,Deepak Choudhary,Consumer,Mumbai,Technology,Dell XPS 15 Laptop,3,345000.0,65226.2
+ORD-2026-1230,2026-02-23,2026,Feb,2,Meera Iyer,Home Office,Hyderabad,Furniture,Conference Table 6-Seater,1,39900.0,4580.98
+ORD-2026-1218,2026-02-23,2026,Feb,2,Siddharth Joshi,Corporate,Mumbai,Technology,"LG UltraGear 27"" Monitor",4,86400.0,13115.5
+ORD-2026-1170,2026-02-24,2026,Feb,2,Nandini Bose,Corporate,Kolkata,Office Supplies,Executive Stationery Kit,5,16000.0,4943.0
+ORD-2026-1146,2026-02-25,2026,Feb,2,Shruti Kulkarni,Consumer,Chennai,Furniture,Standing Electric Desk,4,122400.0,22023.21
+ORD-2026-1159,2026-03-01,2026,Mar,3,Manish Tiwari,Consumer,Hyderabad,Furniture,Conference Table 6-Seater,2,96600.0,13931.52
+ORD-2026-1240,2026-03-10,2026,Mar,3,Ritu Sengupta,Consumer,Mumbai,Technology,MacBook Air M3,3,294975.0,43962.33
+ORD-2026-1183,2026-03-12,2026,Mar,3,Priya Venkatesh,Consumer,Bengaluru,Furniture,Ergonomic Mesh Office Chair,6,108502.5,19704.59
+ORD-2026-1255,2026-03-12,2026,Mar,3,Aditya Pillai,Consumer,Hyderabad,Technology,Logitech MX Master 3S,1,10925.0,3436.89
+ORD-2026-1147,2026-03-14,2026,Mar,3,Kavya Sundaram,Home Office,Pune,Office Supplies,Smart Whiteboard 4x6 ft,4,37145.0,9095.31
+ORD-2026-1195,2026-03-15,2026,Mar,3,Siddharth Joshi,Home Office,Chennai,Technology,Dell XPS 15 Laptop,1,132250.0,26413.12
+ORD-2026-1171,2026-03-15,2026,Mar,3,Ananya Krishnan,Consumer,Pune,Technology,Sony WH-1000XM5 Headphones,6,193200.0,47413.1
+ORD-2026-1207,2026-03-15,2026,Mar,3,Ishita Chatterjee,Corporate,Coimbatore,Office Supplies,Smart Whiteboard 4x6 ft,6,55717.5,13865.78
+ORD-2026-1204,2026-03-17,2026,Mar,3,Meera Iyer,Consumer,Bengaluru,Technology,Sony WH-1000XM5 Headphones,6,183540.0,36242.74
+ORD-2026-1243,2026-03-22,2026,Mar,3,Nandini Bose,Consumer,Bengaluru,Office Supplies,HP LaserJet Pro Printer,5,120750.0,22534.57
+ORD-2026-1219,2026-03-23,2026,Mar,3,Aditya Pillai,Corporate,Mumbai,Technology,Sony WH-1000XM5 Headphones,4,128800.0,34577.63
+ORD-2026-1228,2026-03-23,2026,Mar,3,Aditya Pillai,Consumer,Kolkata,Technology,"LG UltraGear 27"" Monitor",5,124200.0,15326.86
+ORD-2026-1231,2026-03-26,2026,Mar,3,Harish Natarajan,Corporate,Delhi,Office Supplies,HP LaserJet Pro Printer,5,108675.0,13464.59
+ORD-2026-1256,2026-04-06,2026,Apr,4,Manish Tiwari,Corporate,Bengaluru,Technology,Logitech MX Master 3S,4,38000.0,11446.61
+ORD-2026-1244,2026-04-10,2026,Apr,4,Ritu Sengupta,Corporate,Kolkata,Technology,MacBook Air M3,1,80750.0,6936.41
+ORD-2026-1172,2026-04-15,2026,Apr,4,Priya Venkatesh,Consumer,Delhi,Furniture,Modular Filing Cabinet,2,20900.0,3731.83
+ORD-2026-1220,2026-04-15,2026,Apr,4,Priya Venkatesh,Home Office,Coimbatore,Technology,"LG UltraGear 27"" Monitor",2,48000.0,8098.23
+ORD-2026-1184,2026-04-15,2026,Apr,4,Sneha Reddy,Home Office,Coimbatore,Office Supplies,Premium Paper Ream Box (10x),4,16800.0,5798.98
+ORD-2026-1148,2026-04-16,2026,Apr,4,Ritu Sengupta,Consumer,Bengaluru,Technology,MacBook Air M3,1,85500.0,8438.06
+ORD-2026-1232,2026-04-19,2026,Apr,4,Harish Natarajan,Corporate,Delhi,Technology,MacBook Air M3,5,427500.0,45035.45
+ORD-2026-1160,2026-04-22,2026,Apr,4,Pranav Rao,Home Office,Coimbatore,Office Supplies,HP LaserJet Pro Printer,4,84000.0,15897.82
+ORD-2026-1196,2026-04-27,2026,Apr,4,Deepak Choudhary,Consumer,Pune,Furniture,Executive Wooden Bookcase,1,14500.0,2258.37
+ORD-2026-1208,2026-04-28,2026,Apr,4,Vikram Malhotra,Corporate,Mumbai,Technology,Dell XPS 15 Laptop,3,293250.0,19114.55
+ORD-2026-1185,2026-05-01,2026,May,5,Karthik Subramanian,Consumer,Bengaluru,Technology,"LG UltraGear 27"" Monitor",5,114000.0,17809.08
+ORD-2026-1149,2026-05-02,2026,May,5,Shruti Kulkarni,Consumer,Pune,Furniture,Modular Filing Cabinet,5,52250.0,10726.99
+ORD-2026-1245,2026-05-06,2026,May,5,Ananya Krishnan,Home Office,Kolkata,Technology,Dell XPS 15 Laptop,1,103500.0,14584.85
+ORD-2026-1197,2026-05-09,2026,May,5,Nikhil Verma,Consumer,Bengaluru,Technology,Sony WH-1000XM5 Headphones,4,100800.0,21863.29
+ORD-2026-1233,2026-05-13,2026,May,5,Meera Iyer,Consumer,Chennai,Technology,Dell XPS 15 Laptop,1,97750.0,12740.58
+ORD-2026-1221,2026-05-14,2026,May,5,Vikram Malhotra,Corporate,Chennai,Technology,Dell XPS 15 Laptop,3,293250.0,32228.63
+ORD-2026-1209,2026-05-16,2026,May,5,Ishita Chatterjee,Consumer,Coimbatore,Technology,Logitech MX Master 3S,5,45125.0,11600.13
+ORD-2026-1257,2026-05-17,2026,May,5,Pranav Rao,Corporate,Hyderabad,Furniture,Ergonomic Mesh Office Chair,4,74000.0,16738.23
+ORD-2026-1161,2026-05-19,2026,May,5,Nikhil Verma,Consumer,Mumbai,Furniture,Conference Table 6-Seater,6,226800.0,19517.58
+ORD-2026-1173,2026-05-22,2026,May,5,Pooja Agarwal,Consumer,Mumbai,Furniture,Executive Wooden Bookcase,1,13775.0,1563.54
+ORD-2026-1210,2026-06-03,2026,Jun,6,Varun Kapoor,Consumer,Kolkata,Technology,"LG UltraGear 27"" Monitor",5,108000.0,19356.28
+ORD-2026-1186,2026-06-04,2026,Jun,6,Nandini Bose,Corporate,Bengaluru,Office Supplies,Smart Whiteboard 4x6 ft,2,17000.0,3628.6
+ORD-2026-1246,2026-06-10,2026,Jun,6,Siddharth Joshi,Consumer,Kolkata,Office Supplies,HP LaserJet Pro Printer,3,53550.0,6921.36
+ORD-2026-1234,2026-06-14,2026,Jun,6,Nandini Bose,Home Office,Pune,Technology,Dell XPS 15 Laptop,4,391000.0,44866.28
+ORD-2026-1222,2026-06-17,2026,Jun,6,Nikhil Verma,Corporate,Kolkata,Furniture,Executive Wooden Bookcase,4,58000.0,8010.06
+ORD-2026-1258,2026-06-22,2026,Jun,6,Ritu Sengupta,Consumer,Bengaluru,Office Supplies,HP LaserJet Pro Printer,4,79800.0,15838.77
+ORD-2026-1180,2026-06-22,2026,Jun,6,Pranav Rao,Consumer,Mumbai,Furniture,Conference Table 6-Seater,5,199500.0,30466.68
+ORD-2026-1198,2026-06-23,2026,Jun,6,Karthik Subramanian,Consumer,Kolkata,Furniture,Modular Filing Cabinet,3,33000.0,7769.43
+ORD-2026-1150,2026-06-25,2026,Jun,6,Meera Iyer,Corporate,Mumbai,Furniture,Ergonomic Mesh Office Chair,3,47175.0,6279.95
+ORD-2026-1162,2026-06-26,2026,Jun,6,Meera Iyer,Consumer,Hyderabad,Office Supplies,Executive Stationery Kit,6,18240.0,4795.87
+ORD-2026-1174,2026-06-28,2026,Jun,6,Pooja Agarwal,Consumer,Mumbai,Furniture,Modular Filing Cabinet,2,20900.0,3183.81
+ORD-2026-1235,2026-07-02,2026,Jul,7,Pooja Agarwal,Consumer,Mumbai,Furniture,Modular Filing Cabinet,2,18700.0,2323.56
+ORD-2026-1199,2026-07-06,2026,Jul,7,Priya Venkatesh,Consumer,Hyderabad,Furniture,Executive Wooden Bookcase,1,14500.0,2312.94
+ORD-2026-1223,2026-07-07,2026,Jul,7,Harish Natarajan,Corporate,Mumbai,Furniture,Ergonomic Mesh Office Chair,1,17575.0,3506.92
+ORD-2026-1259,2026-07-14,2026,Jul,7,Karthik Subramanian,Home Office,Chennai,Technology,MacBook Air M3,5,475000.0,106453.41
+ORD-2026-1163,2026-07-17,2026,Jul,7,Deepak Choudhary,Consumer,Chennai,Technology,Sony WH-1000XM5 Headphones,6,159600.0,31112.66
+ORD-2026-1247,2026-07-18,2026,Jul,7,Meera Iyer,Consumer,Pune,Furniture,Standing Electric Desk,5,153000.0,19056.97
+ORD-2026-1175,2026-07-21,2026,Jul,7,Karthik Subramanian,Consumer,Mumbai,Furniture,Conference Table 6-Seater,2,71400.0,7053.97
+ORD-2026-1211,2026-07-21,2026,Jul,7,Deepak Choudhary,Corporate,Hyderabad,Technology,"LG UltraGear 27"" Monitor",6,122400.0,14199.17
+ORD-2026-1151,2026-07-22,2026,Jul,7,Deepak Choudhary,Consumer,Mumbai,Furniture,Ergonomic Mesh Office Chair,3,47175.0,6513.95
+ORD-2026-1187,2026-07-23,2026,Jul,7,Vikram Malhotra,Home Office,Hyderabad,Furniture,Modular Filing Cabinet,1,11000.0,1888.81
+ORD-2026-1224,2026-08-01,2026,Aug,8,Deepak Choudhary,Consumer,Bengaluru,Office Supplies,Executive Stationery Kit,2,6080.0,1948.49
+ORD-2026-1192,2026-08-02,2026,Aug,8,Karthik Subramanian,Consumer,Pune,Furniture,Executive Wooden Bookcase,3,43500.0,7053.02
+ORD-2026-1164,2026-08-04,2026,Aug,8,Harish Natarajan,Home Office,Mumbai,Furniture,Standing Electric Desk,3,96900.0,18455.97
+ORD-2026-1236,2026-08-06,2026,Aug,8,Deepak Choudhary,Home Office,Pune,Furniture,Modular Filing Cabinet,3,28050.0,3559.15
+ORD-2026-1252,2026-08-10,2026,Aug,8,Harish Natarajan,Home Office,Mumbai,Technology,Logitech MX Master 3S,6,54150.0,15006.38
+ORD-2026-1260,2026-08-10,2026,Aug,8,Nikhil Verma,Consumer,Coimbatore,Technology,Dell XPS 15 Laptop,6,621000.0,64398.62
+ORD-2026-1200,2026-08-14,2026,Aug,8,Kavya Sundaram,Corporate,Chennai,Technology,"LG UltraGear 27"" Monitor",3,64800.0,7375.02
+ORD-2026-1152,2026-08-14,2026,Aug,8,Pooja Agarwal,Home Office,Mumbai,Office Supplies,Heavy-Duty Paper Shredder,5,53125.0,5703.65
+ORD-2026-1248,2026-08-21,2026,Aug,8,Varun Kapoor,Corporate,Bengaluru,Technology,Dell XPS 15 Laptop,1,109250.0,18153.97
+ORD-2026-1188,2026-08-24,2026,Aug,8,Meera Iyer,Consumer,Chennai,Furniture,Conference Table 6-Seater,1,39900.0,4244.87
+ORD-2026-1212,2026-08-25,2026,Aug,8,Aditya Pillai,Consumer,Bengaluru,Office Supplies,Executive Stationery Kit,5,16000.0,5677.2
+ORD-2026-1176,2026-08-26,2026,Aug,8,Pooja Agarwal,Consumer,Mumbai,Technology,Dell XPS 15 Laptop,6,586500.0,31325.41
+ORD-2026-1225,2026-09-02,2026,Sep,9,Nikhil Verma,Corporate,Delhi,Furniture,Standing Electric Desk,3,86700.0,8754.46
+ORD-2026-1165,2026-09-05,2026,Sep,9,Harish Natarajan,Consumer,Kolkata,Technology,Dell XPS 15 Laptop,5,575000.0,108341.14
+ORD-2026-1153,2026-09-06,2026,Sep,9,Rohan Deshmukh,Corporate,Chennai,Technology,Sony WH-1000XM5 Headphones,3,79800.0,14008.85
+ORD-2026-1213,2026-09-11,2026,Sep,9,Karthik Subramanian,Consumer,Hyderabad,Office Supplies,Premium Paper Ream Box (10x),3,10710.0,2843.97
+ORD-2026-1177,2026-09-12,2026,Sep,9,Rohan Deshmukh,Consumer,Mumbai,Technology,Dell XPS 15 Laptop,3,310500.0,27100.59
+ORD-2026-1141,2026-09-17,2026,Sep,9,Aditya Pillai,Corporate,Chennai,Technology,MacBook Air M3,4,342000.0,54727.36
+ORD-2026-1249,2026-09-20,2026,Sep,9,Nikhil Verma,Corporate,Bengaluru,Office Supplies,Executive Stationery Kit,4,10880.0,2551.51
+ORD-2026-1201,2026-09-21,2026,Sep,9,Ritu Sengupta,Corporate,Kolkata,Office Supplies,HP LaserJet Pro Printer,1,18900.0,2507.99
+ORD-2026-1237,2026-09-26,2026,Sep,9,Arjun Menon,Corporate,Mumbai,Furniture,Modular Filing Cabinet,4,44000.0,11271.06
+ORD-2026-1189,2026-09-26,2026,Sep,9,Aarav Sharma,Corporate,Hyderabad,Furniture,Ergonomic Mesh Office Chair,1,16650.0,3058.71
+ORD-2026-1168,2026-10-02,2026,Oct,10,Diya Nair,Consumer,Mumbai,Technology,MacBook Air M3,3,294975.0,38545.05
+ORD-2026-1250,2026-10-05,2026,Oct,10,Pranav Rao,Corporate,Kolkata,Furniture,Standing Electric Desk,1,37145.0,5925.43
+ORD-2026-1144,2026-10-05,2026,Oct,10,Siddharth Joshi,Consumer,Hyderabad,Technology,Sony WH-1000XM5 Headphones,5,136850.0,23860.08
+ORD-2026-1202,2026-10-05,2026,Oct,10,Deepak Choudhary,Corporate,Mumbai,Office Supplies,Executive Stationery Kit,1,3680.0,1052.67
+ORD-2026-1154,2026-10-05,2026,Oct,10,Shruti Kulkarni,Consumer,Bengaluru,Office Supplies,HP LaserJet Pro Printer,1,20527.5,1937.02
+ORD-2026-1142,2026-10-08,2026,Oct,10,Harish Natarajan,Home Office,Bengaluru,Office Supplies,HP LaserJet Pro Printer,6,123165.0,12580.9
+ORD-2026-1226,2026-10-09,2026,Oct,10,Meera Iyer,Consumer,Delhi,Office Supplies,Heavy-Duty Paper Shredder,6,73312.5,8481.74
+ORD-2026-1238,2026-10-10,2026,Oct,10,Kavya Sundaram,Corporate,Kolkata,Office Supplies,Premium Paper Ream Box (10x),6,26082.0,6221.44
+ORD-2026-1214,2026-10-18,2026,Oct,10,Harish Natarajan,Consumer,Kolkata,Technology,Sony WH-1000XM5 Headphones,5,136850.0,18256.96
+ORD-2026-1166,2026-10-21,2026,Oct,10,Varun Kapoor,Corporate,Kolkata,Furniture,Modular Filing Cabinet,5,56925.0,10320.62
+ORD-2026-1190,2026-10-23,2026,Oct,10,Varun Kapoor,Consumer,Pune,Technology,"LG UltraGear 27"" Monitor",1,23460.0,2739.04
+ORD-2026-1178,2026-10-26,2026,Oct,10,Siddharth Joshi,Home Office,Hyderabad,Technology,Logitech MX Master 3S,6,55717.5,9382.68
+ORD-2026-1191,2026-11-03,2026,Nov,11,Aditya Pillai,Corporate,Chennai,Furniture,Executive Wooden Bookcase,1,14173.75,1473.61
+ORD-2026-1156,2026-11-03,2026,Nov,11,Arjun Menon,Consumer,Chennai,Technology,"LG UltraGear 27"" Monitor",4,93840.0,11709.73
+ORD-2026-1215,2026-11-05,2026,Nov,11,Varun Kapoor,Consumer,Coimbatore,Technology,Logitech MX Master 3S,6,55717.5,10886.41
+ORD-2026-1155,2026-11-10,2026,Nov,11,Rohan Deshmukh,Consumer,Hyderabad,Office Supplies,Heavy-Duty Paper Shredder,5,71875.0,18651.62
+ORD-2026-1251,2026-11-10,2026,Nov,11,Manish Tiwari,Consumer,Pune,Furniture,Modular Filing Cabinet,1,12017.5,2449.55
+ORD-2026-1167,2026-11-11,2026,Nov,11,Pranav Rao,Corporate,Delhi,Office Supplies,Smart Whiteboard 4x6 ft,2,17595.0,2923.33
+ORD-2026-1227,2026-11-11,2026,Nov,11,Nikhil Verma,Corporate,Bengaluru,Furniture,Executive Wooden Bookcase,2,33350.0,6143.79
+ORD-2026-1143,2026-11-16,2026,Nov,11,Pranav Rao,Consumer,Bengaluru,Office Supplies,Executive Stationery Kit,6,22080.0,7156.66
+ORD-2026-1203,2026-11-19,2026,Nov,11,Kavya Sundaram,Consumer,Bengaluru,Technology,Dell XPS 15 Laptop,6,714150.0,110974.71
+ORD-2026-1179,2026-11-20,2026,Nov,11,Ananya Krishnan,Corporate,Bengaluru,Technology,Dell XPS 15 Laptop,2,224825.0,26487.52
+ORD-2026-1239,2026-11-24,2026,Nov,11,Nikhil Verma,Home Office,Kolkata,Technology,MacBook Air M3,5,464312.5,46047.02

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sales & Revenue Analysis Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --navy: #355070;
+      --purple: #423C6A;
+      --mauve: #6D597A;
+      --coral: #E56B6F;
+      --amber: #D98E04;
+      --gold: #FFD738;
+      --bg: #F3F5F9;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; }
+    .container { max-width: 1400px; margin: 0 auto; }
+    
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #355070 0%, #423C6A 100%);
+      color: #fff;
+      padding: 20px 26px;
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 6px 20px rgba(3, 63, 92, 0.15);
+      margin-bottom: 18px;
+    }
+    .header h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .header p { font-size: 0.88rem; opacity: 0.85; margin-top: 3px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn {
+      background: #fff;
+      color: var(--navy);
+      border: none;
+      padding: 9px 15px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .btn:hover { background: #EEF2F7; transform: translateY(-1px); }
+    .btn-accent { background: var(--amber); color: #fff; }
+    .btn-accent:hover { background: #b87703; }
+    #fileInput { display: none; }
+
+    /* Slicers / Filter Bar */
+    .filters {
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: flex-end;
+      box-shadow: 0 2px 8px rgba(3, 63, 92, 0.06);
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; min-width: 155px; flex: 1; }
+    .filter-group label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--navy); letter-spacing: 0.04em; }
+    .filter-group select {
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #F8FAFC;
+      outline: none;
+    }
+    .filter-group select:focus { border-color: var(--navy); }
+    .status-badge { font-size: 0.78rem; color: var(--muted); margin-left: auto; align-self: center; }
+
+    /* KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 16px 18px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: inset 0 0 8px rgba(3, 63, 92, 0.07), 0 2px 6px rgba(0,0,0,0.03);
+      border-top: 4px solid var(--navy);
+    }
+    .kpi-card:nth-child(4) { border-top-color: var(--amber); }
+    .kpi-card:nth-child(5) { border-top-color: var(--purple); }
+    .kpi-title { font-size: 0.82rem; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 6px; }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; color: #2B3A67; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 4px; }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      box-shadow: inset 0 0 10px rgba(3, 63, 92, 0.06), 0 2px 8px rgba(0,0,0,0.04);
+      display: flex;
+      flex-direction: column;
+    }
+    .col-6 { grid-column: span 6; }
+    .col-4 { grid-column: span 4; }
+    .col-8 { grid-column: span 8; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .card-title { font-size: 0.98rem; font-weight: 700; color: var(--navy); }
+    .chart-wrap { position: relative; height: 270px; width: 100%; }
+
+    /* Bookmark Tabs (Replicating Power BI Buttons & Bookmarks) */
+    .tab-group { display: flex; gap: 6px; background: #EEF2F7; padding: 4px; border-radius: 8px; }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--navy);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; box-shadow: 0 2px 6px rgba(53,80,112,0.25); }
+
+    footer { text-align: center; margin-top: 22px; font-size: 0.8rem; color: var(--muted); }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .col-6, .col-4, .col-8 { grid-column: span 12; }
+    }
+    @media (max-width: 600px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Sales & Revenue Analysis Dashboard</h1>
+        <p>Interactive KPI Tracking, Revenue Trends, Top Performers & Segment Analytics</p>
+      </div>
+      <div class="header-actions">
+        <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" />
+        <button class="btn btn-accent" onclick="document.getElementById('fileInput').click()">📂 Import Excel / CSV</button>
+        <button class="btn" onclick="resetFilters()">↺ Reset Slicers</button>
+      </div>
+    </div>
+
+    <!-- Interactive Slicers -->
+    <div class="filters">
+      <div class="filter-group">
+        <label for="filterYear">Year</label>
+        <select id="filterYear"></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterCity">City</label>
+        <select id="filterCity"></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterCategory">Category</label>
+        <select id="filterCategory"></select>
+      </div>
+      <div class="filter-group">
+        <label for="filterSegment">Segment</label>
+        <select id="filterSegment"></select>
+      </div>
+      <div class="status-badge" id="recordCount">Showing 0 records</div>
+    </div>
+
+    <!-- 5 KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-title">Total Customers</div>
+        <div class="kpi-value" id="kpiCustomers">0</div>
+        <div class="kpi-sub">Unique active accounts</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Total Orders</div>
+        <div class="kpi-value" id="kpiOrders">0</div>
+        <div class="kpi-sub">Completed transactions</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Total Quantity</div>
+        <div class="kpi-value" id="kpiQty">0</div>
+        <div class="kpi-sub">Units sold</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Total Sales</div>
+        <div class="kpi-value" id="kpiSales">₹0</div>
+        <div class="kpi-sub">Gross revenue</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">Total Profit</div>
+        <div class="kpi-value" id="kpiProfit">₹0</div>
+        <div class="kpi-sub" id="kpiMargin">0% margin</div>
+      </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="charts-grid">
+      <div class="card col-6">
+        <div class="card-header">
+          <div class="card-title">Sales vs. Profit by City</div>
+        </div>
+        <div class="chart-wrap"><canvas id="cityChart"></canvas></div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-header">
+          <div class="card-title">Profit Trend by Month</div>
+        </div>
+        <div class="chart-wrap"><canvas id="profitMonthChart"></canvas></div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-header">
+          <div class="card-title">Top 5 Customers by Sales</div>
+        </div>
+        <div class="chart-wrap"><canvas id="topCustomersChart"></canvas></div>
+      </div>
+
+      <div class="card col-6">
+        <div class="card-header">
+          <div class="card-title">Top 5 Products by Sales</div>
+        </div>
+        <div class="chart-wrap"><canvas id="topProductsChart"></canvas></div>
+      </div>
+
+      <div class="card col-4">
+        <div class="card-header">
+          <div class="card-title">Profit % by Segment</div>
+        </div>
+        <div class="chart-wrap"><canvas id="segmentChart"></canvas></div>
+      </div>
+
+      <div class="card col-8">
+        <div class="card-header">
+          <div class="card-title" id="bookmarkTitle">Sales by Month</div>
+          <div class="tab-group">
+            <button class="tab-btn active" onclick="switchSalesTab('month', this)">Sales by Month</button>
+            <button class="tab-btn" onclick="switchSalesTab('category', this)">Sales by Category</button>
+            <button class="tab-btn" onclick="switchSalesTab('segment', this)">Sales by Segment</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="bookmarkSalesChart"></canvas></div>
+      </div>
+    </div>
+
+    <footer>Sales & Revenue Analysis Dashboard • Supports live Excel (.xlsx) & CSV import</footer>
+  </div>
+
+  <script>
+    let rawData = [{"Order ID": "ORD-2025-1133", "Order Date": "2025-01-04", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Pooja Agarwal", "Segment": "Home Office", "City": "Pune", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 2, "Sales": 17100.0, "Profit": 3947.16}, {"Order ID": "ORD-2025-1013", "Order Date": "2025-01-05", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Ananya Krishnan", "Segment": "Corporate", "City": "Chennai", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 1, "Sales": 18500.0, "Profit": 3584.48}, {"Order ID": "ORD-2025-1073", "Order Date": "2025-01-06", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Varun Kapoor", "Segment": "Corporate", "City": "Kolkata", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 5, "Sales": 105000.0, "Profit": 24527.98}, {"Order ID": "ORD-2025-1025", "Order Date": "2025-01-07", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Ritu Sengupta", "Segment": "Consumer", "City": "Pune", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 3, "Sales": 64800.0, "Profit": 9525.55}, {"Order ID": "ORD-2025-1121", "Order Date": "2025-01-10", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Priya Venkatesh", "Segment": "Consumer", "City": "Chennai", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 6, "Sales": 239400.0, "Profit": 30191.98}, {"Order ID": "ORD-2025-1097", "Order Date": "2025-01-10", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Arjun Menon", "Segment": "Corporate", "City": "Chennai", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 6, "Sales": 239400.0, "Profit": 35425.46}, {"Order ID": "ORD-2025-1037", "Order Date": "2025-01-10", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Pooja Agarwal", "Segment": "Consumer", "City": "Coimbatore", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 1, "Sales": 9350.0, "Profit": 1140.18}, {"Order ID": "ORD-2025-1109", "Order Date": "2025-01-11", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Priya Venkatesh", "Segment": "Home Office", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 3, "Sales": 37500.0, "Profit": 7704.58}, {"Order ID": "ORD-2025-1049", "Order Date": "2025-01-12", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "Smart Whiteboard 4x6 ft", "Quantity": 4, "Sales": 28900.0, "Profit": 6461.5}, {"Order ID": "ORD-2025-1061", "Order Date": "2025-01-17", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Nandini Bose", "Segment": "Consumer", "City": "Delhi", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 4, "Sales": 44000.0, "Profit": 10424.88}, {"Order ID": "ORD-2025-1001", "Order Date": "2025-01-21", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Meera Iyer", "Segment": "Corporate", "City": "Coimbatore", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 2, "Sales": 56000.0, "Profit": 11903.27}, {"Order ID": "ORD-2025-1085", "Order Date": "2025-01-25", "Year": 2025, "Month": "Jan", "Month Num": 1, "Customer Name": "Varun Kapoor", "Segment": "Home Office", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 2, "Sales": 61200.0, "Profit": 7642.96}, {"Order ID": "ORD-2025-1014", "Order Date": "2025-02-03", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Ishita Chatterjee", "Segment": "Home Office", "City": "Bengaluru", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 4, "Sales": 32300.0, "Profit": 6060.36}, {"Order ID": "ORD-2025-1098", "Order Date": "2025-02-03", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Aarav Sharma", "Segment": "Consumer", "City": "Kolkata", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 6, "Sales": 239400.0, "Profit": 33356.61}, {"Order ID": "ORD-2025-1002", "Order Date": "2025-02-03", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Aditya Pillai", "Segment": "Corporate", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 1, "Sales": 18500.0, "Profit": 3694.03}, {"Order ID": "ORD-2025-1050", "Order Date": "2025-02-09", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Ishita Chatterjee", "Segment": "Corporate", "City": "Kolkata", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 1, "Sales": 20400.0, "Profit": 3433.36}, {"Order ID": "ORD-2025-1038", "Order Date": "2025-02-09", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Priya Venkatesh", "Segment": "Corporate", "City": "Pune", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 6, "Sales": 484500.0, "Profit": 38270.81}, {"Order ID": "ORD-2025-1086", "Order Date": "2025-02-10", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Priya Venkatesh", "Segment": "Consumer", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 3, "Sales": 12600.0, "Profit": 3685.24}, {"Order ID": "ORD-2025-1074", "Order Date": "2025-02-13", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Harish Natarajan", "Segment": "Consumer", "City": "Pune", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 1, "Sales": 3570.0, "Profit": 882.34}, {"Order ID": "ORD-2025-1122", "Order Date": "2025-02-16", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Manish Tiwari", "Segment": "Consumer", "City": "Kolkata", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 5, "Sales": 114000.0, "Profit": 21287.57}, {"Order ID": "ORD-2025-1134", "Order Date": "2025-02-18", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Divya Bansal", "Segment": "Consumer", "City": "Kolkata", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 4, "Sales": 460000.0, "Profit": 89714.89}, {"Order ID": "ORD-2025-1026", "Order Date": "2025-02-21", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 6, "Sales": 136800.0, "Profit": 28324.89}, {"Order ID": "ORD-2025-1110", "Order Date": "2025-02-22", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Siddharth Joshi", "Segment": "Corporate", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 4, "Sales": 115600.0, "Profit": 13709.09}, {"Order ID": "ORD-2025-1062", "Order Date": "2025-02-27", "Year": 2025, "Month": "Feb", "Month Num": 2, "Customer Name": "Karthik Subramanian", "Segment": "Corporate", "City": "Mumbai", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 4, "Sales": 44000.0, "Profit": 8567.41}, {"Order ID": "ORD-2025-1135", "Order Date": "2025-03-02", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Kavya Sundaram", "Segment": "Consumer", "City": "Pune", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 4, "Sales": 140760.0, "Profit": 26118.01}, {"Order ID": "ORD-2025-1039", "Order Date": "2025-03-07", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Diya Nair", "Segment": "Consumer", "City": "Chennai", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 5, "Sales": 75037.5, "Profit": 7698.92}, {"Order ID": "ORD-2025-1087", "Order Date": "2025-03-09", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Rohan Deshmukh", "Segment": "Corporate", "City": "Delhi", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 5, "Sales": 518937.5, "Profit": 92250.26}, {"Order ID": "ORD-2025-1075", "Order Date": "2025-03-10", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Kavya Sundaram", "Segment": "Corporate", "City": "Pune", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 1, "Sales": 12218.75, "Profit": 2143.62}, {"Order ID": "ORD-2025-1063", "Order Date": "2025-03-11", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Nikhil Verma", "Segment": "Corporate", "City": "Pune", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 1, "Sales": 10925.0, "Profit": 2770.3}, {"Order ID": "ORD-2025-1027", "Order Date": "2025-03-15", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Karthik Subramanian", "Segment": "Consumer", "City": "Coimbatore", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 3, "Sales": 357075.0, "Profit": 33023.22}, {"Order ID": "ORD-2025-1111", "Order Date": "2025-03-15", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Sneha Reddy", "Segment": "Home Office", "City": "Chennai", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 6, "Sales": 28980.0, "Profit": 9026.16}, {"Order ID": "ORD-2025-1123", "Order Date": "2025-03-22", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Ritu Sengupta", "Segment": "Corporate", "City": "Coimbatore", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 5, "Sales": 546250.0, "Profit": 121243.21}, {"Order ID": "ORD-2025-1003", "Order Date": "2025-03-23", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Arjun Menon", "Segment": "Home Office", "City": "Bengaluru", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 4, "Sales": 50600.0, "Profit": 10647.7}, {"Order ID": "ORD-2025-1051", "Order Date": "2025-03-24", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Siddharth Joshi", "Segment": "Corporate", "City": "Pune", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 4, "Sales": 66700.0, "Profit": 14367.09}, {"Order ID": "ORD-2025-1015", "Order Date": "2025-03-24", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Shruti Kulkarni", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 3, "Sales": 31136.25, "Profit": 7006.89}, {"Order ID": "ORD-2025-1099", "Order Date": "2025-03-27", "Year": 2025, "Month": "Mar", "Month Num": 3, "Customer Name": "Deepak Choudhary", "Segment": "Corporate", "City": "Chennai", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 1, "Sales": 13656.25, "Profit": 2824.96}, {"Order ID": "ORD-2025-1064", "Order Date": "2025-04-03", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Vikram Malhotra", "Segment": "Home Office", "City": "Chennai", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 5, "Sales": 126000.0, "Profit": 23614.88}, {"Order ID": "ORD-2025-1076", "Order Date": "2025-04-03", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 1, "Sales": 13050.0, "Profit": 2009.83}, {"Order ID": "ORD-2025-1052", "Order Date": "2025-04-04", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Siddharth Joshi", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 5, "Sales": 68875.0, "Profit": 11365.78}, {"Order ID": "ORD-2025-1088", "Order Date": "2025-04-04", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Siddharth Joshi", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 3, "Sales": 33750.0, "Profit": 5841.59}, {"Order ID": "ORD-2025-1040", "Order Date": "2025-04-09", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Pranav Rao", "Segment": "Corporate", "City": "Chennai", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 2, "Sales": 53200.0, "Profit": 10083.65}, {"Order ID": "ORD-2025-1124", "Order Date": "2025-04-10", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Vikram Malhotra", "Segment": "Corporate", "City": "Pune", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 5, "Sales": 19950.0, "Profit": 5081.47}, {"Order ID": "ORD-2025-1112", "Order Date": "2025-04-11", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Diya Nair", "Segment": "Consumer", "City": "Kolkata", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 4, "Sales": 12800.0, "Profit": 4154.62}, {"Order ID": "ORD-2025-1136", "Order Date": "2025-04-18", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Meera Iyer", "Segment": "Home Office", "City": "Delhi", "Category": "Office Supplies", "Product Name": "Smart Whiteboard 4x6 ft", "Quantity": 1, "Sales": 7650.0, "Profit": 1413.94}, {"Order ID": "ORD-2025-1028", "Order Date": "2025-04-18", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Sneha Reddy", "Segment": "Consumer", "City": "Chennai", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 1, "Sales": 9500.0, "Profit": 3072.04}, {"Order ID": "ORD-2025-1100", "Order Date": "2025-04-21", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Nandini Bose", "Segment": "Home Office", "City": "Chennai", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 2, "Sales": 24650.0, "Profit": 2322.76}, {"Order ID": "ORD-2025-1016", "Order Date": "2025-04-24", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Meera Iyer", "Segment": "Home Office", "City": "Mumbai", "Category": "Office Supplies", "Product Name": "Smart Whiteboard 4x6 ft", "Quantity": 5, "Sales": 42500.0, "Profit": 10866.88}, {"Order ID": "ORD-2025-1004", "Order Date": "2025-04-26", "Year": 2025, "Month": "Apr", "Month Num": 4, "Customer Name": "Deepak Choudhary", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 3, "Sales": 68400.0, "Profit": 10191.13}, {"Order ID": "ORD-2025-1041", "Order Date": "2025-05-01", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Varun Kapoor", "Segment": "Corporate", "City": "Chennai", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 5, "Sales": 575000.0, "Profit": 112190.29}, {"Order ID": "ORD-2025-1137", "Order Date": "2025-05-03", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Sneha Reddy", "Segment": "Home Office", "City": "Delhi", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 1, "Sales": 11000.0, "Profit": 2648.93}, {"Order ID": "ORD-2025-1005", "Order Date": "2025-05-04", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Ritu Sengupta", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 5, "Sales": 133000.0, "Profit": 32936.33}, {"Order ID": "ORD-2025-1053", "Order Date": "2025-05-05", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Priya Venkatesh", "Segment": "Consumer", "City": "Delhi", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 6, "Sales": 144000.0, "Profit": 31017.07}, {"Order ID": "ORD-2025-1029", "Order Date": "2025-05-07", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Nikhil Verma", "Segment": "Consumer", "City": "Delhi", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 2, "Sales": 37800.0, "Profit": 3787.33}, {"Order ID": "ORD-2025-1113", "Order Date": "2025-05-11", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Aarav Sharma", "Segment": "Corporate", "City": "Chennai", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 1, "Sales": 2720.0, "Profit": 780.48}, {"Order ID": "ORD-2025-1101", "Order Date": "2025-05-14", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Nandini Bose", "Segment": "Consumer", "City": "Kolkata", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 2, "Sales": 180500.0, "Profit": 27444.67}, {"Order ID": "ORD-2025-1017", "Order Date": "2025-05-21", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Ishita Chatterjee", "Segment": "Home Office", "City": "Coimbatore", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 2, "Sales": 64600.0, "Profit": 12508.24}, {"Order ID": "ORD-2025-1125", "Order Date": "2025-05-24", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Harish Natarajan", "Segment": "Consumer", "City": "Delhi", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 6, "Sales": 25200.0, "Profit": 8600.92}, {"Order ID": "ORD-2025-1065", "Order Date": "2025-05-25", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Kavya Sundaram", "Segment": "Consumer", "City": "Chennai", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 5, "Sales": 83250.0, "Profit": 14396.27}, {"Order ID": "ORD-2025-1077", "Order Date": "2025-05-27", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Harish Natarajan", "Segment": "Consumer", "City": "Delhi", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 4, "Sales": 136000.0, "Profit": 29381.65}, {"Order ID": "ORD-2025-1089", "Order Date": "2025-05-28", "Year": 2025, "Month": "May", "Month Num": 5, "Customer Name": "Harish Natarajan", "Segment": "Corporate", "City": "Bengaluru", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 4, "Sales": 66600.0, "Profit": 9102.05}, {"Order ID": "ORD-2025-1018", "Order Date": "2025-06-01", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Priya Venkatesh", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 1, "Sales": 42000.0, "Profit": 8131.99}, {"Order ID": "ORD-2025-1126", "Order Date": "2025-06-02", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Shruti Kulkarni", "Segment": "Consumer", "City": "Bengaluru", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 1, "Sales": 32300.0, "Profit": 4987.27}, {"Order ID": "ORD-2025-1042", "Order Date": "2025-06-02", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Pooja Agarwal", "Segment": "Consumer", "City": "Delhi", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 3, "Sales": 285000.0, "Profit": 57395.01}, {"Order ID": "ORD-2025-1138", "Order Date": "2025-06-07", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Sneha Reddy", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 2, "Sales": 16150.0, "Profit": 2978.64}, {"Order ID": "ORD-2025-1054", "Order Date": "2025-06-10", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Pranav Rao", "Segment": "Consumer", "City": "Pune", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 5, "Sales": 102000.0, "Profit": 14680.2}, {"Order ID": "ORD-2025-1006", "Order Date": "2025-06-13", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Kavya Sundaram", "Segment": "Corporate", "City": "Pune", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 6, "Sales": 142800.0, "Profit": 29229.83}, {"Order ID": "ORD-2025-1030", "Order Date": "2025-06-15", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Priya Venkatesh", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 6, "Sales": 51300.0, "Profit": 10461.7}, {"Order ID": "ORD-2025-1078", "Order Date": "2025-06-18", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Sneha Reddy", "Segment": "Home Office", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 4, "Sales": 10880.0, "Profit": 2493.21}, {"Order ID": "ORD-2025-1114", "Order Date": "2025-06-21", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Manish Tiwari", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 4, "Sales": 79800.0, "Profit": 12406.55}, {"Order ID": "ORD-2025-1090", "Order Date": "2025-06-26", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Deepak Choudhary", "Segment": "Consumer", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 1, "Sales": 14500.0, "Profit": 2039.58}, {"Order ID": "ORD-2025-1066", "Order Date": "2025-06-27", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Arjun Menon", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 5, "Sales": 47500.0, "Profit": 13487.18}, {"Order ID": "ORD-2025-1102", "Order Date": "2025-06-27", "Year": 2025, "Month": "Jun", "Month Num": 6, "Customer Name": "Siddharth Joshi", "Segment": "Consumer", "City": "Delhi", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 4, "Sales": 84000.0, "Profit": 14977.75}, {"Order ID": "ORD-2025-1007", "Order Date": "2025-07-02", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Nikhil Verma", "Segment": "Consumer", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 1, "Sales": 14500.0, "Profit": 3015.76}, {"Order ID": "ORD-2025-1067", "Order Date": "2025-07-11", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Rohan Deshmukh", "Segment": "Home Office", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 6, "Sales": 252000.0, "Profit": 46782.67}, {"Order ID": "ORD-2025-1115", "Order Date": "2025-07-11", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Deepak Choudhary", "Segment": "Corporate", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 4, "Sales": 47500.0, "Profit": 10042.07}, {"Order ID": "ORD-2025-1079", "Order Date": "2025-07-15", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Siddharth Joshi", "Segment": "Consumer", "City": "Delhi", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 5, "Sales": 102000.0, "Profit": 14803.97}, {"Order ID": "ORD-2025-1055", "Order Date": "2025-07-17", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Pooja Agarwal", "Segment": "Corporate", "City": "Mumbai", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 6, "Sales": 204000.0, "Profit": 35810.32}, {"Order ID": "ORD-2025-1127", "Order Date": "2025-07-18", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Ananya Krishnan", "Segment": "Consumer", "City": "Delhi", "Category": "Office Supplies", "Product Name": "Smart Whiteboard 4x6 ft", "Quantity": 5, "Sales": 36125.0, "Profit": 7846.85}, {"Order ID": "ORD-2025-1019", "Order Date": "2025-07-19", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Deepak Choudhary", "Segment": "Corporate", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 6, "Sales": 113400.0, "Profit": 19668.33}, {"Order ID": "ORD-2025-1139", "Order Date": "2025-07-20", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Ananya Krishnan", "Segment": "Consumer", "City": "Coimbatore", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 2, "Sales": 195500.0, "Profit": 13207.76}, {"Order ID": "ORD-2025-1091", "Order Date": "2025-07-20", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Priya Venkatesh", "Segment": "Home Office", "City": "Kolkata", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 4, "Sales": 34200.0, "Profit": 9294.38}, {"Order ID": "ORD-2025-1031", "Order Date": "2025-07-24", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Aditya Pillai", "Segment": "Home Office", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 1, "Sales": 14500.0, "Profit": 2647.35}, {"Order ID": "ORD-2025-1103", "Order Date": "2025-07-28", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Diya Nair", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 6, "Sales": 94350.0, "Profit": 13829.62}, {"Order ID": "ORD-2025-1043", "Order Date": "2025-07-28", "Year": 2025, "Month": "Jul", "Month Num": 7, "Customer Name": "Sneha Reddy", "Segment": "Home Office", "City": "Kolkata", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 6, "Sales": 57000.0, "Profit": 18429.17}, {"Order ID": "ORD-2025-1032", "Order Date": "2025-08-02", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Pooja Agarwal", "Segment": "Home Office", "City": "Chennai", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 2, "Sales": 42000.0, "Profit": 8549.23}, {"Order ID": "ORD-2025-1140", "Order Date": "2025-08-05", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Arjun Menon", "Segment": "Consumer", "City": "Pune", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 5, "Sales": 546250.0, "Profit": 52669.59}, {"Order ID": "ORD-2025-1080", "Order Date": "2025-08-06", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Divya Bansal", "Segment": "Corporate", "City": "Mumbai", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 3, "Sales": 41325.0, "Profit": 5379.24}, {"Order ID": "ORD-2025-1092", "Order Date": "2025-08-10", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Vikram Malhotra", "Segment": "Corporate", "City": "Mumbai", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 5, "Sales": 92500.0, "Profit": 24538.69}, {"Order ID": "ORD-2025-1008", "Order Date": "2025-08-12", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Pooja Agarwal", "Segment": "Corporate", "City": "Hyderabad", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 2, "Sales": 53200.0, "Profit": 12670.32}, {"Order ID": "ORD-2025-1068", "Order Date": "2025-08-13", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Pranav Rao", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 1, "Sales": 16650.0, "Profit": 2367.85}, {"Order ID": "ORD-2025-1128", "Order Date": "2025-08-16", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Pranav Rao", "Segment": "Home Office", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Smart Whiteboard 4x6 ft", "Quantity": 6, "Sales": 48450.0, "Profit": 12470.11}, {"Order ID": "ORD-2025-1116", "Order Date": "2025-08-20", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Meera Iyer", "Segment": "Corporate", "City": "Pune", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 2, "Sales": 56000.0, "Profit": 13387.22}, {"Order ID": "ORD-2025-1020", "Order Date": "2025-08-22", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Divya Bansal", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 2, "Sales": 20900.0, "Profit": 4023.05}, {"Order ID": "ORD-2025-1104", "Order Date": "2025-08-25", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Rohan Deshmukh", "Segment": "Home Office", "City": "Chennai", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 1, "Sales": 42000.0, "Profit": 5629.47}, {"Order ID": "ORD-2025-1044", "Order Date": "2025-08-26", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Siddharth Joshi", "Segment": "Corporate", "City": "Chennai", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 1, "Sales": 24000.0, "Profit": 5430.98}, {"Order ID": "ORD-2025-1056", "Order Date": "2025-08-27", "Year": 2025, "Month": "Aug", "Month Num": 8, "Customer Name": "Vikram Malhotra", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 6, "Sales": 23940.0, "Profit": 6109.91}, {"Order ID": "ORD-2025-1081", "Order Date": "2025-09-01", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Nandini Bose", "Segment": "Corporate", "City": "Mumbai", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 1, "Sales": 34000.0, "Profit": 7303.43}, {"Order ID": "ORD-2025-1093", "Order Date": "2025-09-03", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Shruti Kulkarni", "Segment": "Consumer", "City": "Hyderabad", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 5, "Sales": 575000.0, "Profit": 77100.56}, {"Order ID": "ORD-2025-1117", "Order Date": "2025-09-04", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Diya Nair", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 1, "Sales": 14500.0, "Profit": 2308.31}, {"Order ID": "ORD-2025-1009", "Order Date": "2025-09-06", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Harish Natarajan", "Segment": "Corporate", "City": "Mumbai", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 2, "Sales": 61200.0, "Profit": 8210.04}, {"Order ID": "ORD-2025-1129", "Order Date": "2025-09-08", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Nikhil Verma", "Segment": "Consumer", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 5, "Sales": 15200.0, "Profit": 3999.53}, {"Order ID": "ORD-2025-1069", "Order Date": "2025-09-11", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Shruti Kulkarni", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 3, "Sales": 75600.0, "Profit": 13233.26}, {"Order ID": "ORD-2025-1057", "Order Date": "2025-09-16", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Varun Kapoor", "Segment": "Consumer", "City": "Pune", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 4, "Sales": 66600.0, "Profit": 13969.5}, {"Order ID": "ORD-2025-1021", "Order Date": "2025-09-18", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Pooja Agarwal", "Segment": "Corporate", "City": "Chennai", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 6, "Sales": 23940.0, "Profit": 6485.57}, {"Order ID": "ORD-2025-1033", "Order Date": "2025-09-19", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Pooja Agarwal", "Segment": "Corporate", "City": "Hyderabad", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 1, "Sales": 8075.0, "Profit": 1391.96}, {"Order ID": "ORD-2025-1045", "Order Date": "2025-09-22", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 3, "Sales": 12600.0, "Profit": 4168.88}, {"Order ID": "ORD-2025-1105", "Order Date": "2025-09-23", "Year": 2025, "Month": "Sep", "Month Num": 9, "Customer Name": "Manish Tiwari", "Segment": "Consumer", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 6, "Sales": 94350.0, "Profit": 16694.12}, {"Order ID": "ORD-2025-1070", "Order Date": "2025-10-01", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Deepak Choudhary", "Segment": "Home Office", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 3, "Sales": 72450.0, "Profit": 15106.76}, {"Order ID": "ORD-2025-1118", "Order Date": "2025-10-05", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Karthik Subramanian", "Segment": "Corporate", "City": "Chennai", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 5, "Sales": 138000.0, "Profit": 24191.2}, {"Order ID": "ORD-2025-1034", "Order Date": "2025-10-09", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Pooja Agarwal", "Segment": "Corporate", "City": "Chennai", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 2, "Sales": 61180.0, "Profit": 12885.78}, {"Order ID": "ORD-2025-1094", "Order Date": "2025-10-10", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Pranav Rao", "Segment": "Consumer", "City": "Mumbai", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 6, "Sales": 183540.0, "Profit": 43731.87}, {"Order ID": "ORD-2025-1010", "Order Date": "2025-10-11", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Nikhil Verma", "Segment": "Consumer", "City": "Mumbai", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 2, "Sales": 48300.0, "Profit": 10744.53}, {"Order ID": "ORD-2025-1130", "Order Date": "2025-10-15", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Kavya Sundaram", "Segment": "Consumer", "City": "Mumbai", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 5, "Sales": 144900.0, "Profit": 32460.14}, {"Order ID": "ORD-2025-1046", "Order Date": "2025-10-16", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Sneha Reddy", "Segment": "Consumer", "City": "Pune", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 3, "Sales": 78660.0, "Profit": 16428.01}, {"Order ID": "ORD-2025-1058", "Order Date": "2025-10-16", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Deepak Choudhary", "Segment": "Home Office", "City": "Delhi", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 6, "Sales": 793500.0, "Profit": 158969.3}, {"Order ID": "ORD-2025-1082", "Order Date": "2025-10-16", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Sneha Reddy", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 4, "Sales": 193200.0, "Profit": 22870.01}, {"Order ID": "ORD-2025-1022", "Order Date": "2025-10-17", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Varun Kapoor", "Segment": "Corporate", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 2, "Sales": 78200.0, "Profit": 14109.45}, {"Order ID": "ORD-2025-1106", "Order Date": "2025-10-18", "Year": 2025, "Month": "Oct", "Month Num": 10, "Customer Name": "Harish Natarajan", "Segment": "Home Office", "City": "Chennai", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 1, "Sales": 119025.0, "Profit": 18476.9}, {"Order ID": "ORD-2025-1131", "Order Date": "2025-11-01", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Karthik Subramanian", "Segment": "Corporate", "City": "Chennai", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 3, "Sales": 32257.5, "Profit": 3707.13}, {"Order ID": "ORD-2025-1023", "Order Date": "2025-11-01", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Siddharth Joshi", "Segment": "Consumer", "City": "Mumbai", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 2, "Sales": 218500.0, "Profit": 48395.08}, {"Order ID": "ORD-2025-1071", "Order Date": "2025-11-01", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Rohan Deshmukh", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 1, "Sales": 4105.5, "Profit": 815.82}, {"Order ID": "ORD-2025-1059", "Order Date": "2025-11-08", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Delhi", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 4, "Sales": 43700.0, "Profit": 12680.28}, {"Order ID": "ORD-2025-1095", "Order Date": "2025-11-09", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Ishita Chatterjee", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 6, "Sales": 86250.0, "Profit": 18825.14}, {"Order ID": "ORD-2025-1047", "Order Date": "2025-11-13", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Nikhil Verma", "Segment": "Corporate", "City": "Delhi", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 3, "Sales": 311362.5, "Profit": 53782.69}, {"Order ID": "ORD-2025-1011", "Order Date": "2025-11-19", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Harish Natarajan", "Segment": "Consumer", "City": "Mumbai", "Category": "Office Supplies", "Product Name": "Smart Whiteboard 4x6 ft", "Quantity": 2, "Sales": 17595.0, "Profit": 3441.7}, {"Order ID": "ORD-2025-1119", "Order Date": "2025-11-22", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Arjun Menon", "Segment": "Consumer", "City": "Pune", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 2, "Sales": 21850.0, "Profit": 6150.85}, {"Order ID": "ORD-2025-1083", "Order Date": "2025-11-22", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Ritu Sengupta", "Segment": "Corporate", "City": "Mumbai", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 5, "Sales": 205275.0, "Profit": 13535.46}, {"Order ID": "ORD-2025-1107", "Order Date": "2025-11-23", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Sneha Reddy", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 4, "Sales": 115920.0, "Profit": 27614.7}, {"Order ID": "ORD-2025-1035", "Order Date": "2025-11-25", "Year": 2025, "Month": "Nov", "Month Num": 11, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Mumbai", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 4, "Sales": 82110.0, "Profit": 13536.73}, {"Order ID": "ORD-2025-1072", "Order Date": "2025-12-07", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Ritu Sengupta", "Segment": "Corporate", "City": "Delhi", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 3, "Sales": 50025.0, "Profit": 9231.13}, {"Order ID": "ORD-2025-1108", "Order Date": "2025-12-07", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Arjun Menon", "Segment": "Corporate", "City": "Delhi", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 6, "Sales": 86250.0, "Profit": 22232.01}, {"Order ID": "ORD-2025-1012", "Order Date": "2025-12-08", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Varun Kapoor", "Segment": "Consumer", "City": "Mumbai", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 3, "Sales": 36656.25, "Profit": 5262.34}, {"Order ID": "ORD-2025-1096", "Order Date": "2025-12-09", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Divya Bansal", "Segment": "Corporate", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 1, "Sales": 24150.0, "Profit": 5345.28}, {"Order ID": "ORD-2025-1036", "Order Date": "2025-12-09", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Ananya Krishnan", "Segment": "Consumer", "City": "Hyderabad", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 1, "Sales": 32200.0, "Profit": 7510.89}, {"Order ID": "ORD-2025-1048", "Order Date": "2025-12-11", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Arjun Menon", "Segment": "Consumer", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 3, "Sales": 72450.0, "Profit": 14653.24}, {"Order ID": "ORD-2025-1084", "Order Date": "2025-12-15", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Siddharth Joshi", "Segment": "Consumer", "City": "Hyderabad", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 2, "Sales": 64400.0, "Profit": 17060.56}, {"Order ID": "ORD-2025-1060", "Order Date": "2025-12-22", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Pranav Rao", "Segment": "Corporate", "City": "Pune", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 5, "Sales": 60087.5, "Profit": 13850.38}, {"Order ID": "ORD-2025-1024", "Order Date": "2025-12-22", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Sneha Reddy", "Segment": "Corporate", "City": "Delhi", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 2, "Sales": 21505.0, "Profit": 3158.2}, {"Order ID": "ORD-2025-1132", "Order Date": "2025-12-23", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Diya Nair", "Segment": "Consumer", "City": "Chennai", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 1, "Sales": 27600.0, "Profit": 4528.64}, {"Order ID": "ORD-2025-1120", "Order Date": "2025-12-26", "Year": 2025, "Month": "Dec", "Month Num": 12, "Customer Name": "Pranav Rao", "Segment": "Home Office", "City": "Kolkata", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 6, "Sales": 85042.5, "Profit": 5886.46}, {"Order ID": "ORD-2026-1145", "Order Date": "2026-01-10", "Year": 2026, "Month": "Jan", "Month Num": 1, "Customer Name": "Meera Iyer", "Segment": "Home Office", "City": "Pune", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 4, "Sales": 44000.0, "Profit": 10620.66}, {"Order ID": "ORD-2026-1229", "Order Date": "2026-01-11", "Year": 2026, "Month": "Jan", "Month Num": 1, "Customer Name": "Aditya Pillai", "Segment": "Home Office", "City": "Hyderabad", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 6, "Sales": 54150.0, "Profit": 14535.77}, {"Order ID": "ORD-2026-1157", "Order Date": "2026-01-12", "Year": 2026, "Month": "Jan", "Month Num": 1, "Customer Name": "Pooja Agarwal", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 6, "Sales": 73950.0, "Profit": 7306.03}, {"Order ID": "ORD-2026-1205", "Order Date": "2026-01-17", "Year": 2026, "Month": "Jan", "Month Num": 1, "Customer Name": "Manish Tiwari", "Segment": "Consumer", "City": "Kolkata", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 1, "Sales": 9025.0, "Profit": 2569.84}, {"Order ID": "ORD-2026-1241", "Order Date": "2026-01-18", "Year": 2026, "Month": "Jan", "Month Num": 1, "Customer Name": "Divya Bansal", "Segment": "Corporate", "City": "Mumbai", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 6, "Sales": 54150.0, "Profit": 12311.25}, {"Order ID": "ORD-2026-1253", "Order Date": "2026-01-20", "Year": 2026, "Month": "Jan", "Month Num": 1, "Customer Name": "Divya Bansal", "Segment": "Consumer", "City": "Pune", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 4, "Sales": 460000.0, "Profit": 74036.12}, {"Order ID": "ORD-2026-1193", "Order Date": "2026-01-21", "Year": 2026, "Month": "Jan", "Month Num": 1, "Customer Name": "Kavya Sundaram", "Segment": "Corporate", "City": "Delhi", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 6, "Sales": 54150.0, "Profit": 12292.42}, {"Order ID": "ORD-2026-1169", "Order Date": "2026-01-21", "Year": 2026, "Month": "Jan", "Month Num": 1, "Customer Name": "Pranav Rao", "Segment": "Corporate", "City": "Kolkata", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 5, "Sales": 89250.0, "Profit": 10766.77}, {"Order ID": "ORD-2026-1217", "Order Date": "2026-01-21", "Year": 2026, "Month": "Jan", "Month Num": 1, "Customer Name": "Pooja Agarwal", "Segment": "Consumer", "City": "Chennai", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 4, "Sales": 58000.0, "Profit": 11740.47}, {"Order ID": "ORD-2026-1181", "Order Date": "2026-01-26", "Year": 2026, "Month": "Jan", "Month Num": 1, "Customer Name": "Pranav Rao", "Segment": "Corporate", "City": "Delhi", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 3, "Sales": 10710.0, "Profit": 2930.25}, {"Order ID": "ORD-2026-1242", "Order Date": "2026-02-02", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Shruti Kulkarni", "Segment": "Consumer", "City": "Chennai", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 2, "Sales": 22000.0, "Profit": 3843.93}, {"Order ID": "ORD-2026-1216", "Order Date": "2026-02-02", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Shruti Kulkarni", "Segment": "Corporate", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 3, "Sales": 37500.0, "Profit": 9338.49}, {"Order ID": "ORD-2026-1194", "Order Date": "2026-02-06", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Rohan Deshmukh", "Segment": "Consumer", "City": "Delhi", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 6, "Sales": 17280.0, "Profit": 4956.88}, {"Order ID": "ORD-2026-1206", "Order Date": "2026-02-10", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Karthik Subramanian", "Segment": "Consumer", "City": "Coimbatore", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 2, "Sales": 84000.0, "Profit": 10266.11}, {"Order ID": "ORD-2026-1254", "Order Date": "2026-02-16", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Karthik Subramanian", "Segment": "Corporate", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 2, "Sales": 7140.0, "Profit": 1881.98}, {"Order ID": "ORD-2026-1182", "Order Date": "2026-02-17", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Arjun Menon", "Segment": "Consumer", "City": "Chennai", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 2, "Sales": 57800.0, "Profit": 5054.95}, {"Order ID": "ORD-2026-1158", "Order Date": "2026-02-20", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Deepak Choudhary", "Segment": "Consumer", "City": "Mumbai", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 3, "Sales": 345000.0, "Profit": 65226.2}, {"Order ID": "ORD-2026-1230", "Order Date": "2026-02-23", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Meera Iyer", "Segment": "Home Office", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 1, "Sales": 39900.0, "Profit": 4580.98}, {"Order ID": "ORD-2026-1218", "Order Date": "2026-02-23", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Siddharth Joshi", "Segment": "Corporate", "City": "Mumbai", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 4, "Sales": 86400.0, "Profit": 13115.5}, {"Order ID": "ORD-2026-1170", "Order Date": "2026-02-24", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Nandini Bose", "Segment": "Corporate", "City": "Kolkata", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 5, "Sales": 16000.0, "Profit": 4943.0}, {"Order ID": "ORD-2026-1146", "Order Date": "2026-02-25", "Year": 2026, "Month": "Feb", "Month Num": 2, "Customer Name": "Shruti Kulkarni", "Segment": "Consumer", "City": "Chennai", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 4, "Sales": 122400.0, "Profit": 22023.21}, {"Order ID": "ORD-2026-1159", "Order Date": "2026-03-01", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Manish Tiwari", "Segment": "Consumer", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 2, "Sales": 96600.0, "Profit": 13931.52}, {"Order ID": "ORD-2026-1240", "Order Date": "2026-03-10", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Ritu Sengupta", "Segment": "Consumer", "City": "Mumbai", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 3, "Sales": 294975.0, "Profit": 43962.33}, {"Order ID": "ORD-2026-1183", "Order Date": "2026-03-12", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Priya Venkatesh", "Segment": "Consumer", "City": "Bengaluru", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 6, "Sales": 108502.5, "Profit": 19704.59}, {"Order ID": "ORD-2026-1255", "Order Date": "2026-03-12", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Aditya Pillai", "Segment": "Consumer", "City": "Hyderabad", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 1, "Sales": 10925.0, "Profit": 3436.89}, {"Order ID": "ORD-2026-1147", "Order Date": "2026-03-14", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Kavya Sundaram", "Segment": "Home Office", "City": "Pune", "Category": "Office Supplies", "Product Name": "Smart Whiteboard 4x6 ft", "Quantity": 4, "Sales": 37145.0, "Profit": 9095.31}, {"Order ID": "ORD-2026-1195", "Order Date": "2026-03-15", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Siddharth Joshi", "Segment": "Home Office", "City": "Chennai", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 1, "Sales": 132250.0, "Profit": 26413.12}, {"Order ID": "ORD-2026-1171", "Order Date": "2026-03-15", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Ananya Krishnan", "Segment": "Consumer", "City": "Pune", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 6, "Sales": 193200.0, "Profit": 47413.1}, {"Order ID": "ORD-2026-1207", "Order Date": "2026-03-15", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Ishita Chatterjee", "Segment": "Corporate", "City": "Coimbatore", "Category": "Office Supplies", "Product Name": "Smart Whiteboard 4x6 ft", "Quantity": 6, "Sales": 55717.5, "Profit": 13865.78}, {"Order ID": "ORD-2026-1204", "Order Date": "2026-03-17", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 6, "Sales": 183540.0, "Profit": 36242.74}, {"Order ID": "ORD-2026-1243", "Order Date": "2026-03-22", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Nandini Bose", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 5, "Sales": 120750.0, "Profit": 22534.57}, {"Order ID": "ORD-2026-1219", "Order Date": "2026-03-23", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Aditya Pillai", "Segment": "Corporate", "City": "Mumbai", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 4, "Sales": 128800.0, "Profit": 34577.63}, {"Order ID": "ORD-2026-1228", "Order Date": "2026-03-23", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Aditya Pillai", "Segment": "Consumer", "City": "Kolkata", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 5, "Sales": 124200.0, "Profit": 15326.86}, {"Order ID": "ORD-2026-1231", "Order Date": "2026-03-26", "Year": 2026, "Month": "Mar", "Month Num": 3, "Customer Name": "Harish Natarajan", "Segment": "Corporate", "City": "Delhi", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 5, "Sales": 108675.0, "Profit": 13464.59}, {"Order ID": "ORD-2026-1256", "Order Date": "2026-04-06", "Year": 2026, "Month": "Apr", "Month Num": 4, "Customer Name": "Manish Tiwari", "Segment": "Corporate", "City": "Bengaluru", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 4, "Sales": 38000.0, "Profit": 11446.61}, {"Order ID": "ORD-2026-1244", "Order Date": "2026-04-10", "Year": 2026, "Month": "Apr", "Month Num": 4, "Customer Name": "Ritu Sengupta", "Segment": "Corporate", "City": "Kolkata", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 1, "Sales": 80750.0, "Profit": 6936.41}, {"Order ID": "ORD-2026-1172", "Order Date": "2026-04-15", "Year": 2026, "Month": "Apr", "Month Num": 4, "Customer Name": "Priya Venkatesh", "Segment": "Consumer", "City": "Delhi", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 2, "Sales": 20900.0, "Profit": 3731.83}, {"Order ID": "ORD-2026-1220", "Order Date": "2026-04-15", "Year": 2026, "Month": "Apr", "Month Num": 4, "Customer Name": "Priya Venkatesh", "Segment": "Home Office", "City": "Coimbatore", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 2, "Sales": 48000.0, "Profit": 8098.23}, {"Order ID": "ORD-2026-1184", "Order Date": "2026-04-15", "Year": 2026, "Month": "Apr", "Month Num": 4, "Customer Name": "Sneha Reddy", "Segment": "Home Office", "City": "Coimbatore", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 4, "Sales": 16800.0, "Profit": 5798.98}, {"Order ID": "ORD-2026-1148", "Order Date": "2026-04-16", "Year": 2026, "Month": "Apr", "Month Num": 4, "Customer Name": "Ritu Sengupta", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 1, "Sales": 85500.0, "Profit": 8438.06}, {"Order ID": "ORD-2026-1232", "Order Date": "2026-04-19", "Year": 2026, "Month": "Apr", "Month Num": 4, "Customer Name": "Harish Natarajan", "Segment": "Corporate", "City": "Delhi", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 5, "Sales": 427500.0, "Profit": 45035.45}, {"Order ID": "ORD-2026-1160", "Order Date": "2026-04-22", "Year": 2026, "Month": "Apr", "Month Num": 4, "Customer Name": "Pranav Rao", "Segment": "Home Office", "City": "Coimbatore", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 4, "Sales": 84000.0, "Profit": 15897.82}, {"Order ID": "ORD-2026-1196", "Order Date": "2026-04-27", "Year": 2026, "Month": "Apr", "Month Num": 4, "Customer Name": "Deepak Choudhary", "Segment": "Consumer", "City": "Pune", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 1, "Sales": 14500.0, "Profit": 2258.37}, {"Order ID": "ORD-2026-1208", "Order Date": "2026-04-28", "Year": 2026, "Month": "Apr", "Month Num": 4, "Customer Name": "Vikram Malhotra", "Segment": "Corporate", "City": "Mumbai", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 3, "Sales": 293250.0, "Profit": 19114.55}, {"Order ID": "ORD-2026-1185", "Order Date": "2026-05-01", "Year": 2026, "Month": "May", "Month Num": 5, "Customer Name": "Karthik Subramanian", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 5, "Sales": 114000.0, "Profit": 17809.08}, {"Order ID": "ORD-2026-1149", "Order Date": "2026-05-02", "Year": 2026, "Month": "May", "Month Num": 5, "Customer Name": "Shruti Kulkarni", "Segment": "Consumer", "City": "Pune", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 5, "Sales": 52250.0, "Profit": 10726.99}, {"Order ID": "ORD-2026-1245", "Order Date": "2026-05-06", "Year": 2026, "Month": "May", "Month Num": 5, "Customer Name": "Ananya Krishnan", "Segment": "Home Office", "City": "Kolkata", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 1, "Sales": 103500.0, "Profit": 14584.85}, {"Order ID": "ORD-2026-1197", "Order Date": "2026-05-09", "Year": 2026, "Month": "May", "Month Num": 5, "Customer Name": "Nikhil Verma", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 4, "Sales": 100800.0, "Profit": 21863.29}, {"Order ID": "ORD-2026-1233", "Order Date": "2026-05-13", "Year": 2026, "Month": "May", "Month Num": 5, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Chennai", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 1, "Sales": 97750.0, "Profit": 12740.58}, {"Order ID": "ORD-2026-1221", "Order Date": "2026-05-14", "Year": 2026, "Month": "May", "Month Num": 5, "Customer Name": "Vikram Malhotra", "Segment": "Corporate", "City": "Chennai", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 3, "Sales": 293250.0, "Profit": 32228.63}, {"Order ID": "ORD-2026-1209", "Order Date": "2026-05-16", "Year": 2026, "Month": "May", "Month Num": 5, "Customer Name": "Ishita Chatterjee", "Segment": "Consumer", "City": "Coimbatore", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 5, "Sales": 45125.0, "Profit": 11600.13}, {"Order ID": "ORD-2026-1257", "Order Date": "2026-05-17", "Year": 2026, "Month": "May", "Month Num": 5, "Customer Name": "Pranav Rao", "Segment": "Corporate", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 4, "Sales": 74000.0, "Profit": 16738.23}, {"Order ID": "ORD-2026-1161", "Order Date": "2026-05-19", "Year": 2026, "Month": "May", "Month Num": 5, "Customer Name": "Nikhil Verma", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 6, "Sales": 226800.0, "Profit": 19517.58}, {"Order ID": "ORD-2026-1173", "Order Date": "2026-05-22", "Year": 2026, "Month": "May", "Month Num": 5, "Customer Name": "Pooja Agarwal", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 1, "Sales": 13775.0, "Profit": 1563.54}, {"Order ID": "ORD-2026-1210", "Order Date": "2026-06-03", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Varun Kapoor", "Segment": "Consumer", "City": "Kolkata", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 5, "Sales": 108000.0, "Profit": 19356.28}, {"Order ID": "ORD-2026-1186", "Order Date": "2026-06-04", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Nandini Bose", "Segment": "Corporate", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Smart Whiteboard 4x6 ft", "Quantity": 2, "Sales": 17000.0, "Profit": 3628.6}, {"Order ID": "ORD-2026-1246", "Order Date": "2026-06-10", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Siddharth Joshi", "Segment": "Consumer", "City": "Kolkata", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 3, "Sales": 53550.0, "Profit": 6921.36}, {"Order ID": "ORD-2026-1234", "Order Date": "2026-06-14", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Nandini Bose", "Segment": "Home Office", "City": "Pune", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 4, "Sales": 391000.0, "Profit": 44866.28}, {"Order ID": "ORD-2026-1222", "Order Date": "2026-06-17", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Nikhil Verma", "Segment": "Corporate", "City": "Kolkata", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 4, "Sales": 58000.0, "Profit": 8010.06}, {"Order ID": "ORD-2026-1258", "Order Date": "2026-06-22", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Ritu Sengupta", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 4, "Sales": 79800.0, "Profit": 15838.77}, {"Order ID": "ORD-2026-1180", "Order Date": "2026-06-22", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Pranav Rao", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 5, "Sales": 199500.0, "Profit": 30466.68}, {"Order ID": "ORD-2026-1198", "Order Date": "2026-06-23", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Karthik Subramanian", "Segment": "Consumer", "City": "Kolkata", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 3, "Sales": 33000.0, "Profit": 7769.43}, {"Order ID": "ORD-2026-1150", "Order Date": "2026-06-25", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Meera Iyer", "Segment": "Corporate", "City": "Mumbai", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 3, "Sales": 47175.0, "Profit": 6279.95}, {"Order ID": "ORD-2026-1162", "Order Date": "2026-06-26", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 6, "Sales": 18240.0, "Profit": 4795.87}, {"Order ID": "ORD-2026-1174", "Order Date": "2026-06-28", "Year": 2026, "Month": "Jun", "Month Num": 6, "Customer Name": "Pooja Agarwal", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 2, "Sales": 20900.0, "Profit": 3183.81}, {"Order ID": "ORD-2026-1235", "Order Date": "2026-07-02", "Year": 2026, "Month": "Jul", "Month Num": 7, "Customer Name": "Pooja Agarwal", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 2, "Sales": 18700.0, "Profit": 2323.56}, {"Order ID": "ORD-2026-1199", "Order Date": "2026-07-06", "Year": 2026, "Month": "Jul", "Month Num": 7, "Customer Name": "Priya Venkatesh", "Segment": "Consumer", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 1, "Sales": 14500.0, "Profit": 2312.94}, {"Order ID": "ORD-2026-1223", "Order Date": "2026-07-07", "Year": 2026, "Month": "Jul", "Month Num": 7, "Customer Name": "Harish Natarajan", "Segment": "Corporate", "City": "Mumbai", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 1, "Sales": 17575.0, "Profit": 3506.92}, {"Order ID": "ORD-2026-1259", "Order Date": "2026-07-14", "Year": 2026, "Month": "Jul", "Month Num": 7, "Customer Name": "Karthik Subramanian", "Segment": "Home Office", "City": "Chennai", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 5, "Sales": 475000.0, "Profit": 106453.41}, {"Order ID": "ORD-2026-1163", "Order Date": "2026-07-17", "Year": 2026, "Month": "Jul", "Month Num": 7, "Customer Name": "Deepak Choudhary", "Segment": "Consumer", "City": "Chennai", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 6, "Sales": 159600.0, "Profit": 31112.66}, {"Order ID": "ORD-2026-1247", "Order Date": "2026-07-18", "Year": 2026, "Month": "Jul", "Month Num": 7, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Pune", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 5, "Sales": 153000.0, "Profit": 19056.97}, {"Order ID": "ORD-2026-1175", "Order Date": "2026-07-21", "Year": 2026, "Month": "Jul", "Month Num": 7, "Customer Name": "Karthik Subramanian", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 2, "Sales": 71400.0, "Profit": 7053.97}, {"Order ID": "ORD-2026-1211", "Order Date": "2026-07-21", "Year": 2026, "Month": "Jul", "Month Num": 7, "Customer Name": "Deepak Choudhary", "Segment": "Corporate", "City": "Hyderabad", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 6, "Sales": 122400.0, "Profit": 14199.17}, {"Order ID": "ORD-2026-1151", "Order Date": "2026-07-22", "Year": 2026, "Month": "Jul", "Month Num": 7, "Customer Name": "Deepak Choudhary", "Segment": "Consumer", "City": "Mumbai", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 3, "Sales": 47175.0, "Profit": 6513.95}, {"Order ID": "ORD-2026-1187", "Order Date": "2026-07-23", "Year": 2026, "Month": "Jul", "Month Num": 7, "Customer Name": "Vikram Malhotra", "Segment": "Home Office", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 1, "Sales": 11000.0, "Profit": 1888.81}, {"Order ID": "ORD-2026-1224", "Order Date": "2026-08-01", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Deepak Choudhary", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 2, "Sales": 6080.0, "Profit": 1948.49}, {"Order ID": "ORD-2026-1192", "Order Date": "2026-08-02", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Karthik Subramanian", "Segment": "Consumer", "City": "Pune", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 3, "Sales": 43500.0, "Profit": 7053.02}, {"Order ID": "ORD-2026-1164", "Order Date": "2026-08-04", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Harish Natarajan", "Segment": "Home Office", "City": "Mumbai", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 3, "Sales": 96900.0, "Profit": 18455.97}, {"Order ID": "ORD-2026-1236", "Order Date": "2026-08-06", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Deepak Choudhary", "Segment": "Home Office", "City": "Pune", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 3, "Sales": 28050.0, "Profit": 3559.15}, {"Order ID": "ORD-2026-1252", "Order Date": "2026-08-10", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Harish Natarajan", "Segment": "Home Office", "City": "Mumbai", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 6, "Sales": 54150.0, "Profit": 15006.38}, {"Order ID": "ORD-2026-1260", "Order Date": "2026-08-10", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Nikhil Verma", "Segment": "Consumer", "City": "Coimbatore", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 6, "Sales": 621000.0, "Profit": 64398.62}, {"Order ID": "ORD-2026-1200", "Order Date": "2026-08-14", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Kavya Sundaram", "Segment": "Corporate", "City": "Chennai", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 3, "Sales": 64800.0, "Profit": 7375.02}, {"Order ID": "ORD-2026-1152", "Order Date": "2026-08-14", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Pooja Agarwal", "Segment": "Home Office", "City": "Mumbai", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 5, "Sales": 53125.0, "Profit": 5703.65}, {"Order ID": "ORD-2026-1248", "Order Date": "2026-08-21", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Varun Kapoor", "Segment": "Corporate", "City": "Bengaluru", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 1, "Sales": 109250.0, "Profit": 18153.97}, {"Order ID": "ORD-2026-1188", "Order Date": "2026-08-24", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Chennai", "Category": "Furniture", "Product Name": "Conference Table 6-Seater", "Quantity": 1, "Sales": 39900.0, "Profit": 4244.87}, {"Order ID": "ORD-2026-1212", "Order Date": "2026-08-25", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Aditya Pillai", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 5, "Sales": 16000.0, "Profit": 5677.2}, {"Order ID": "ORD-2026-1176", "Order Date": "2026-08-26", "Year": 2026, "Month": "Aug", "Month Num": 8, "Customer Name": "Pooja Agarwal", "Segment": "Consumer", "City": "Mumbai", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 6, "Sales": 586500.0, "Profit": 31325.41}, {"Order ID": "ORD-2026-1225", "Order Date": "2026-09-02", "Year": 2026, "Month": "Sep", "Month Num": 9, "Customer Name": "Nikhil Verma", "Segment": "Corporate", "City": "Delhi", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 3, "Sales": 86700.0, "Profit": 8754.46}, {"Order ID": "ORD-2026-1165", "Order Date": "2026-09-05", "Year": 2026, "Month": "Sep", "Month Num": 9, "Customer Name": "Harish Natarajan", "Segment": "Consumer", "City": "Kolkata", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 5, "Sales": 575000.0, "Profit": 108341.14}, {"Order ID": "ORD-2026-1153", "Order Date": "2026-09-06", "Year": 2026, "Month": "Sep", "Month Num": 9, "Customer Name": "Rohan Deshmukh", "Segment": "Corporate", "City": "Chennai", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 3, "Sales": 79800.0, "Profit": 14008.85}, {"Order ID": "ORD-2026-1213", "Order Date": "2026-09-11", "Year": 2026, "Month": "Sep", "Month Num": 9, "Customer Name": "Karthik Subramanian", "Segment": "Consumer", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 3, "Sales": 10710.0, "Profit": 2843.97}, {"Order ID": "ORD-2026-1177", "Order Date": "2026-09-12", "Year": 2026, "Month": "Sep", "Month Num": 9, "Customer Name": "Rohan Deshmukh", "Segment": "Consumer", "City": "Mumbai", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 3, "Sales": 310500.0, "Profit": 27100.59}, {"Order ID": "ORD-2026-1141", "Order Date": "2026-09-17", "Year": 2026, "Month": "Sep", "Month Num": 9, "Customer Name": "Aditya Pillai", "Segment": "Corporate", "City": "Chennai", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 4, "Sales": 342000.0, "Profit": 54727.36}, {"Order ID": "ORD-2026-1249", "Order Date": "2026-09-20", "Year": 2026, "Month": "Sep", "Month Num": 9, "Customer Name": "Nikhil Verma", "Segment": "Corporate", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 4, "Sales": 10880.0, "Profit": 2551.51}, {"Order ID": "ORD-2026-1201", "Order Date": "2026-09-21", "Year": 2026, "Month": "Sep", "Month Num": 9, "Customer Name": "Ritu Sengupta", "Segment": "Corporate", "City": "Kolkata", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 1, "Sales": 18900.0, "Profit": 2507.99}, {"Order ID": "ORD-2026-1237", "Order Date": "2026-09-26", "Year": 2026, "Month": "Sep", "Month Num": 9, "Customer Name": "Arjun Menon", "Segment": "Corporate", "City": "Mumbai", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 4, "Sales": 44000.0, "Profit": 11271.06}, {"Order ID": "ORD-2026-1189", "Order Date": "2026-09-26", "Year": 2026, "Month": "Sep", "Month Num": 9, "Customer Name": "Aarav Sharma", "Segment": "Corporate", "City": "Hyderabad", "Category": "Furniture", "Product Name": "Ergonomic Mesh Office Chair", "Quantity": 1, "Sales": 16650.0, "Profit": 3058.71}, {"Order ID": "ORD-2026-1168", "Order Date": "2026-10-02", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Diya Nair", "Segment": "Consumer", "City": "Mumbai", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 3, "Sales": 294975.0, "Profit": 38545.05}, {"Order ID": "ORD-2026-1250", "Order Date": "2026-10-05", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Pranav Rao", "Segment": "Corporate", "City": "Kolkata", "Category": "Furniture", "Product Name": "Standing Electric Desk", "Quantity": 1, "Sales": 37145.0, "Profit": 5925.43}, {"Order ID": "ORD-2026-1144", "Order Date": "2026-10-05", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Siddharth Joshi", "Segment": "Consumer", "City": "Hyderabad", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 5, "Sales": 136850.0, "Profit": 23860.08}, {"Order ID": "ORD-2026-1202", "Order Date": "2026-10-05", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Deepak Choudhary", "Segment": "Corporate", "City": "Mumbai", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 1, "Sales": 3680.0, "Profit": 1052.67}, {"Order ID": "ORD-2026-1154", "Order Date": "2026-10-05", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Shruti Kulkarni", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 1, "Sales": 20527.5, "Profit": 1937.02}, {"Order ID": "ORD-2026-1142", "Order Date": "2026-10-08", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Harish Natarajan", "Segment": "Home Office", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "HP LaserJet Pro Printer", "Quantity": 6, "Sales": 123165.0, "Profit": 12580.9}, {"Order ID": "ORD-2026-1226", "Order Date": "2026-10-09", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Meera Iyer", "Segment": "Consumer", "City": "Delhi", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 6, "Sales": 73312.5, "Profit": 8481.74}, {"Order ID": "ORD-2026-1238", "Order Date": "2026-10-10", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Kavya Sundaram", "Segment": "Corporate", "City": "Kolkata", "Category": "Office Supplies", "Product Name": "Premium Paper Ream Box (10x)", "Quantity": 6, "Sales": 26082.0, "Profit": 6221.44}, {"Order ID": "ORD-2026-1214", "Order Date": "2026-10-18", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Harish Natarajan", "Segment": "Consumer", "City": "Kolkata", "Category": "Technology", "Product Name": "Sony WH-1000XM5 Headphones", "Quantity": 5, "Sales": 136850.0, "Profit": 18256.96}, {"Order ID": "ORD-2026-1166", "Order Date": "2026-10-21", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Varun Kapoor", "Segment": "Corporate", "City": "Kolkata", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 5, "Sales": 56925.0, "Profit": 10320.62}, {"Order ID": "ORD-2026-1190", "Order Date": "2026-10-23", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Varun Kapoor", "Segment": "Consumer", "City": "Pune", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 1, "Sales": 23460.0, "Profit": 2739.04}, {"Order ID": "ORD-2026-1178", "Order Date": "2026-10-26", "Year": 2026, "Month": "Oct", "Month Num": 10, "Customer Name": "Siddharth Joshi", "Segment": "Home Office", "City": "Hyderabad", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 6, "Sales": 55717.5, "Profit": 9382.68}, {"Order ID": "ORD-2026-1191", "Order Date": "2026-11-03", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Aditya Pillai", "Segment": "Corporate", "City": "Chennai", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 1, "Sales": 14173.75, "Profit": 1473.61}, {"Order ID": "ORD-2026-1156", "Order Date": "2026-11-03", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Arjun Menon", "Segment": "Consumer", "City": "Chennai", "Category": "Technology", "Product Name": "LG UltraGear 27\" Monitor", "Quantity": 4, "Sales": 93840.0, "Profit": 11709.73}, {"Order ID": "ORD-2026-1215", "Order Date": "2026-11-05", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Varun Kapoor", "Segment": "Consumer", "City": "Coimbatore", "Category": "Technology", "Product Name": "Logitech MX Master 3S", "Quantity": 6, "Sales": 55717.5, "Profit": 10886.41}, {"Order ID": "ORD-2026-1155", "Order Date": "2026-11-10", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Rohan Deshmukh", "Segment": "Consumer", "City": "Hyderabad", "Category": "Office Supplies", "Product Name": "Heavy-Duty Paper Shredder", "Quantity": 5, "Sales": 71875.0, "Profit": 18651.62}, {"Order ID": "ORD-2026-1251", "Order Date": "2026-11-10", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Manish Tiwari", "Segment": "Consumer", "City": "Pune", "Category": "Furniture", "Product Name": "Modular Filing Cabinet", "Quantity": 1, "Sales": 12017.5, "Profit": 2449.55}, {"Order ID": "ORD-2026-1167", "Order Date": "2026-11-11", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Pranav Rao", "Segment": "Corporate", "City": "Delhi", "Category": "Office Supplies", "Product Name": "Smart Whiteboard 4x6 ft", "Quantity": 2, "Sales": 17595.0, "Profit": 2923.33}, {"Order ID": "ORD-2026-1227", "Order Date": "2026-11-11", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Nikhil Verma", "Segment": "Corporate", "City": "Bengaluru", "Category": "Furniture", "Product Name": "Executive Wooden Bookcase", "Quantity": 2, "Sales": 33350.0, "Profit": 6143.79}, {"Order ID": "ORD-2026-1143", "Order Date": "2026-11-16", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Pranav Rao", "Segment": "Consumer", "City": "Bengaluru", "Category": "Office Supplies", "Product Name": "Executive Stationery Kit", "Quantity": 6, "Sales": 22080.0, "Profit": 7156.66}, {"Order ID": "ORD-2026-1203", "Order Date": "2026-11-19", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Kavya Sundaram", "Segment": "Consumer", "City": "Bengaluru", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 6, "Sales": 714150.0, "Profit": 110974.71}, {"Order ID": "ORD-2026-1179", "Order Date": "2026-11-20", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Ananya Krishnan", "Segment": "Corporate", "City": "Bengaluru", "Category": "Technology", "Product Name": "Dell XPS 15 Laptop", "Quantity": 2, "Sales": 224825.0, "Profit": 26487.52}, {"Order ID": "ORD-2026-1239", "Order Date": "2026-11-24", "Year": 2026, "Month": "Nov", "Month Num": 11, "Customer Name": "Nikhil Verma", "Segment": "Home Office", "City": "Kolkata", "Category": "Technology", "Product Name": "MacBook Air M3", "Quantity": 5, "Sales": 464312.5, "Profit": 46047.02}];
+    let activeSalesTab = 'month';
+    const charts = {};
+    const monthOrder = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+    function formatINR(val) {
+      if (val >= 1e7) return '₹' + (val / 1e7).toFixed(2) + ' Cr';
+      if (val >= 1e5) return '₹' + (val / 1e5).toFixed(2) + ' L';
+      return '₹' + Math.round(val).toLocaleString('en-IN');
+    }
+
+    function populateFilters() {
+      const sets = {
+        filterYear: [...new Set(rawData.map(d => String(d.Year)))].sort(),
+        filterCity: [...new Set(rawData.map(d => d.City))].sort(),
+        filterCategory: [...new Set(rawData.map(d => d.Category))].sort(),
+        filterSegment: [...new Set(rawData.map(d => d.Segment))].sort(),
+      };
+      for (const [id, values] of Object.entries(sets)) {
+        const sel = document.getElementById(id);
+        sel.innerHTML = '<option value="ALL">All</option>' +
+          values.map(v => `<option value="${v}">${v}</option>`).join('');
+      }
+    }
+
+    function getFilteredData() {
+      const yr = document.getElementById('filterYear').value;
+      const ct = document.getElementById('filterCity').value;
+      const ca = document.getElementById('filterCategory').value;
+      const sg = document.getElementById('filterSegment').value;
+      return rawData.filter(d =>
+        (yr === 'ALL' || String(d.Year) === yr) &&
+        (ct === 'ALL' || d.City === ct) &&
+        (ca === 'ALL' || d.Category === ca) &&
+        (sg === 'ALL' || d.Segment === sg)
+      );
+    }
+
+    function groupSum(data, key, valKey) {
+      const map = {};
+      data.forEach(d => {
+        const k = d[key] || 'Unknown';
+        map[k] = (map[k] || 0) + (Number(d[valKey]) || 0);
+      });
+      return map;
+    }
+
+    function renderOrUpdate(id, config) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), config);
+    }
+
+    function updateDashboard() {
+      const data = getFilteredData();
+      document.getElementById('recordCount').textContent = `Showing ${data.length} of ${rawData.length} records`;
+
+      const customers = new Set(data.map(d => d['Customer Name'])).size;
+      const orders = new Set(data.map(d => d['Order ID'])).size;
+      const qty = data.reduce((s, d) => s + (Number(d.Quantity) || 0), 0);
+      const sales = data.reduce((s, d) => s + (Number(d.Sales) || 0), 0);
+      const profit = data.reduce((s, d) => s + (Number(d.Profit) || 0), 0);
+      const margin = sales > 0 ? ((profit / sales) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiCustomers').textContent = customers.toLocaleString('en-IN');
+      document.getElementById('kpiOrders').textContent = orders.toLocaleString('en-IN');
+      document.getElementById('kpiQty').textContent = qty.toLocaleString('en-IN');
+      document.getElementById('kpiSales').textContent = formatINR(sales);
+      document.getElementById('kpiProfit').textContent = formatINR(profit);
+      document.getElementById('kpiMargin').textContent = `${margin}% profit margin`;
+
+      // 1. Sales vs Profit by City
+      const citySales = groupSum(data, 'City', 'Sales');
+      const cityProfit = groupSum(data, 'City', 'Profit');
+      const cities = Object.keys(citySales).sort((a, b) => citySales[b] - citySales[a]);
+      renderOrUpdate('cityChart', {
+        type: 'bar',
+        data: {
+          labels: cities,
+          datasets: [
+            { label: 'Total Sales', data: cities.map(c => citySales[c]), backgroundColor: '#D98E04', borderRadius: 4 },
+            { label: 'Total Profit', data: cities.map(c => cityProfit[c]), backgroundColor: '#355070', borderRadius: 4 }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top' } } }
+      });
+
+      // 2. Profit by Month (Area Chart)
+      const monthProfit = groupSum(data, 'Month', 'Profit');
+      const months = monthOrder.filter(m => monthProfit[m] !== undefined);
+      renderOrUpdate('profitMonthChart', {
+        type: 'line',
+        data: {
+          labels: months,
+          datasets: [{
+            label: 'Total Profit',
+            data: months.map(m => monthProfit[m]),
+            borderColor: '#423C6A',
+            backgroundColor: 'rgba(66, 60, 106, 0.16)',
+            borderDash: [5, 4],
+            pointBackgroundColor: '#805300',
+            pointRadius: 5,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 3. Top 5 Customers by Sales
+      const custSales = groupSum(data, 'Customer Name', 'Sales');
+      const topCust = Object.entries(custSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const custColors = ['#355070', '#515475', '#6D597A', '#A96274', '#E56B6F'];
+      renderOrUpdate('topCustomersChart', {
+        type: 'bar',
+        data: {
+          labels: topCust.map(x => x[0]),
+          datasets: [{
+            label: 'Total Sales',
+            data: topCust.map(x => x[1]),
+            backgroundColor: topCust.map((_, i) => custColors[i] || '#355070'),
+            borderRadius: 5
+          }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      // 4. Top 5 Products by Sales
+      const prodSales = groupSum(data, 'Product Name', 'Sales');
+      const topProd = Object.entries(prodSales).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const prodColors = ['#D98E04', '#E4A011', '#EFB31E', '#F7C52B', '#FFD738'];
+      renderOrUpdate('topProductsChart', {
+        type: 'bar',
+        data: {
+          labels: topProd.map(x => x[0]),
+          datasets: [{
+            label: 'Total Sales',
+            data: topProd.map(x => x[1]),
+            backgroundColor: topProd.map((_, i) => prodColors[i] || '#D98E04'),
+            borderRadius: 5
+          }]
+        },
+        options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      // 5. Profit % by Segment
+      const segProfit = groupSum(data, 'Segment', 'Profit');
+      const segLabels = Object.keys(segProfit);
+      const segVals = segLabels.map(s => segProfit[s]);
+      const segTotal = segVals.reduce((a, b) => a + b, 0) || 1;
+      renderOrUpdate('segmentChart', {
+        type: 'doughnut',
+        data: {
+          labels: segLabels.map((s, i) => `${s} (${((segVals[i] / segTotal) * 100).toFixed(1)}%)`),
+          datasets: [{
+            data: segVals,
+            backgroundColor: ['#355070', '#D98E04', '#E56B6F']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      // 6. Bookmark-style Sales Panel
+      renderSalesTab(data);
+    }
+
+    function renderSalesTab(data) {
+      let labels = [], values = [], title = '', type = 'bar', color = '#355070';
+      if (activeSalesTab === 'month') {
+        const map = groupSum(data, 'Month', 'Sales');
+        labels = monthOrder.filter(m => map[m] !== undefined);
+        values = labels.map(m => map[m]);
+        title = 'Sales by Month';
+        type = 'line';
+        color = '#355070';
+      } else if (activeSalesTab === 'category') {
+        const map = groupSum(data, 'Category', 'Sales');
+        labels = Object.keys(map);
+        values = labels.map(k => map[k]);
+        title = 'Sales by Category';
+        color = '#D98E04';
+      } else {
+        const map = groupSum(data, 'Segment', 'Sales');
+        labels = Object.keys(map);
+        values = labels.map(k => map[k]);
+        title = 'Sales by Segment';
+        color = '#6D597A';
+      }
+      document.getElementById('bookmarkTitle').textContent = title;
+      renderOrUpdate('bookmarkSalesChart', {
+        type: type,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Total Sales',
+            data: values,
+            backgroundColor: type === 'line' ? 'rgba(53, 80, 112, 0.15)' : color,
+            borderColor: color,
+            fill: type === 'line',
+            tension: 0.3,
+            borderRadius: 6
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function switchSalesTab(tab, btn) {
+      activeSalesTab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderSalesTab(getFilteredData());
+    }
+
+    function resetFilters() {
+      ['filterYear', 'filterCity', 'filterCategory', 'filterSegment'].forEach(id => {
+        document.getElementById(id).value = 'ALL';
+      });
+      updateDashboard();
+    }
+
+    // Handle Excel / CSV Import
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+        const firstSheet = wb.SheetNames.includes('Sales_Data') ? 'Sales_Data' : wb.SheetNames[0];
+        const json = XLSX.utils.sheet_to_json(wb.Sheets[firstSheet]);
+        if (json.length > 0) {
+          rawData = json.map((r, i) => {
+            const dt = r['Order Date'] ? new Date(r['Order Date']) : new Date();
+            return {
+              'Order ID': r['Order ID'] || `ORD-${i+1}`,
+              'Year': r['Year'] || (isNaN(dt.getFullYear()) ? 2026 : dt.getFullYear()),
+              'Month': r['Month'] || monthOrder[isNaN(dt.getMonth()) ? 0 : dt.getMonth()],
+              'Customer Name': r['Customer Name'] || r['Customer'] || 'Customer',
+              'Segment': r['Segment'] || 'Consumer',
+              'City': r['City'] || 'Unknown',
+              'Category': r['Category'] || 'General',
+              'Product Name': r['Product Name'] || r['Product'] || 'Product',
+              'Quantity': Number(r['Quantity'] || 1),
+              'Sales': Number(r['Sales'] || r['Revenue'] || 0),
+              'Profit': Number(r['Profit'] || 0)
+            };
+          });
+          populateFilters();
+          updateDashboard();
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    ['filterYear', 'filterCity', 'filterCategory', 'filterSegment'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateDashboard);
+    });
+
+    populateFilters();
+    updateDashboard();
+  </script>
+</body>
+</html>

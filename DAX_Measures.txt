@@ -1,0 +1,48 @@
+============================================================
+POWER BI DAX MEASURES — SALES & REVENUE ANALYSIS DASHBOARD
+============================================================
+
+1. Calendar Table (Calculated Table):
+------------------------------------------------------------
+Calendar = 
+ADDCOLUMNS (
+    CALENDARAUTO(),
+    "Year", YEAR([Date]),
+    "Month Number", MONTH([Date]),
+    "Month", FORMAT([Date], "MMM"),
+    "Quarter", "Q" & FORMAT([Date], "Q")
+)
+
+2. Core KPI Measures:
+------------------------------------------------------------
+Total Customers = DISTINCTCOUNT(Sales_Data[Customer Name])
+
+Total Orders = DISTINCTCOUNT(Sales_Data[Order ID])
+
+Total Quantity = SUM(Sales_Data[Quantity])
+
+Total Sales = SUM(Sales_Data[Sales])
+
+Total Profit = SUM(Sales_Data[Profit])
+
+Profit Margin % = DIVIDE([Total Profit], [Total Sales], 0)
+
+3. Top 5 Ranking Measures (RANKX):
+------------------------------------------------------------
+Top 5 Customers = 
+CALCULATE(
+    [Total Sales],
+    FILTER(
+        VALUES(Sales_Data[Customer Name]),
+        RANKX(ALL(Sales_Data[Customer Name]), [Total Sales], , DESC) <= 5
+    )
+)
+
+Top 5 Products = 
+CALCULATE(
+    [Total Sales],
+    FILTER(
+        VALUES(Sales_Data[Product Name]),
+        RANKX(ALL(Sales_Data[Product Name]), [Total Sales], , DESC) <= 5
+    )
+)
